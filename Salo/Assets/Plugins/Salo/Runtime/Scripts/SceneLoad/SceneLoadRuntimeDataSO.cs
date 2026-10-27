@@ -36,7 +36,7 @@ namespace Salo.Infrastructure
         [Tooltip("The paths to scenes that were open in the Editor before Play")]
         public string[] OpenScenePaths;
 
-        [Tooltip("The paths to scene hierarchy objects that were expnaded on the Editor open scenes")]
+        [Tooltip("The paths to scenes and scene hierarchy objects that were expanded on the Editor open scenes")]
         public string[] ExpandedObjectPaths;
 
         [Tooltip("The path to the selected object in the scene hierarchy")]

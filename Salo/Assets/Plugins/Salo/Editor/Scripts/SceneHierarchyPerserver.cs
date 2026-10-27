@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Reflection;
+using Unity.Hierarchy;
+using Unity.Hierarchy.Editor;
 using UnityEditor;
 using UnityEngine;
-using UnityEngine.Assertions;
 using UnityEngine.SceneManagement;
 
 namespace Salo.Infrastructure.EditorExtensions
@@ -16,74 +16,16 @@ namespace Salo.Infrastructure.EditorExtensions
     /// </summary>
     public static class SceneHierarchyPerserver
     {
-        // Method on Unity's internal class
-        private static MethodInfo setExpandedMethodHolder;
-        private static MethodInfo setExpandedMethod
+        // Get the View of first open Hierarchy window, or null if none is open or Legacy Hierarchy is enabled.
+        // Hierarchy windows were changed in Unity 6.6. This works for 6.6+ only. NOTE: No caching.
+        private static HierarchyView getHierarchyView()
         {
-            get
-            {
-                if (null == setExpandedMethodHolder)
-                {
-                    setExpandedMethodHolder = hierarchyWindowType.GetMethod("SetExpanded", BindingFlags.NonPublic | BindingFlags.Instance);
-                    Assert.IsNotNull(setExpandedMethodHolder, "SetExpanded method not found on UnityEditor.SceneHierarchyWindow.");
-                }
-
-                return setExpandedMethodHolder;
-            }
+            var window = Resources.FindObjectsOfTypeAll<HierarchyWindow>().FirstOrDefault();
+            return window?.View;
         }
 
-        // Method on Unity's internal class
-        private static MethodInfo getExpandedIDsMethodHolder;
-        private static MethodInfo getExpandedIDsMethod
-        {
-            get
-            {
-                if (null == getExpandedIDsMethodHolder)
-                {
-                    getExpandedIDsMethodHolder = hierarchyWindowType.GetMethod("GetExpandedIDs", BindingFlags.NonPublic | BindingFlags.Instance);
-                    Assert.IsNotNull(getExpandedIDsMethodHolder, "GetExpandedIDs method not found on UnityEditor.SceneHierarchyWindow.");
-                }
-
-                return getExpandedIDsMethodHolder;
-            }
-        }
-
-        // Method on Unity's internal API. Converts a SceneHandle to an EntityId. ASSUMED (unverified)
-        // to be the ID the Hierarchy uses for a scene's row. If not, open scenes won't expand on Play.
-        private static MethodInfo sceneHandleToEntityIdMethodHolder;
-        private static MethodInfo sceneHandleToEntityIdMethod
-        {
-            get
-            {
-                if (null == sceneHandleToEntityIdMethodHolder)
-                {
-                    sceneHandleToEntityIdMethodHolder = typeof(SceneHandle).GetMethod("ToEntityId", BindingFlags.NonPublic | BindingFlags.Instance);
-                    Assert.IsNotNull(sceneHandleToEntityIdMethodHolder, "ToEntityId method not found on UnityEngine.SceneManagement.SceneHandle.");
-                }
-
-                return sceneHandleToEntityIdMethodHolder;
-            }
-        }
-
-        private static Type hierarchyWindowType => typeof(Editor).Assembly.GetType("UnityEditor.SceneHierarchyWindow");
-
-        private static EditorWindow hierarchyWindowHolder;
-        private static EditorWindow hierarchyWindow
-        {
-            get
-            {
-                if (null == hierarchyWindowHolder)
-                {
-                    hierarchyWindowHolder = Resources.FindObjectsOfTypeAll(hierarchyWindowType).FirstOrDefault() as EditorWindow;
-                    Assert.IsNotNull(hierarchyWindowHolder, "SceneHierarchyWindow instance not found.");
-                }
-
-                return hierarchyWindowHolder;
-            }
-        }
-
-        // Hierarchy state is a convenience that relies on Unity internals. Failures
-        // are logged instead of thrown so they never interrupt bootstrapping.
+        // Hierarchy state is the closed/expanded states of scenes and objects in the Hierarchy window.
+        // Failures are logged instead of thrown so they never interrupt bootstrapping.
         public static void SaveHierarchyState()
         {
             try
@@ -130,24 +72,20 @@ namespace Salo.Infrastructure.EditorExtensions
         {
             var sceneLoadRuntimeData = SOLoaderEditor.GetUniqueAsset<SceneLoadRuntimeDataSO>();
 
-            // HACK: Expand scenes that were open, even though they may not have been expanded
-            foreach (var scenePath in sceneLoadRuntimeData.OpenScenePaths)
+            var view = getHierarchyView();
+            if (null != view)
             {
-                var scene = SceneManager.GetSceneByPath(scenePath);
-                if (!scene.IsValid()) continue;
+                // Make sure the view has nodes for the scenes that were just loaded
+                view.Update();
 
-                var sceneEntityId = (EntityId)sceneHandleToEntityIdMethod.Invoke(scene.handle, null);
-                setExpandedMethod.Invoke(hierarchyWindow, new object[] { sceneEntityId, true });
-            }
+                // Restore scene and object expanded states
+                foreach (var path in sceneLoadRuntimeData.ExpandedObjectPaths)
+                {
+                    var node = findNodeByPath(view, path);
+                    if (node == HierarchyNode.Null) continue;
 
-            // Restore object expanded states
-            foreach (var path in sceneLoadRuntimeData.ExpandedObjectPaths)
-            {
-                var gameObject = findObjectByPath(path);
-                if (null == gameObject) continue;
-
-                // Invoke the method
-                setExpandedMethod.Invoke(hierarchyWindow, new object[] { gameObject.GetEntityId(), true });
+                    view.Expand(node);
+                }
             }
 
             restoreSelection(sceneLoadRuntimeData.SelectedObjectPath);
@@ -157,15 +95,23 @@ namespace Salo.Infrastructure.EditorExtensions
 
         private static string[] getExpandedPaths()
         {
-            // Invoke the method on the existing instance
-            var expandedIDs = (EntityId[])getExpandedIDsMethod.Invoke(hierarchyWindow, null);
-            if (null == expandedIDs || expandedIDs.Length == 0) return Array.Empty<string>();
+            var view = getHierarchyView();
+            if (null == view) return Array.Empty<string>();
 
-            // Convert EntityIds to GameObject paths
-            List<string> expandedPaths = new();
-            foreach (EntityId id in expandedIDs)
+            // Convert expanded nodes to scene and GameObject paths. Other nodes are skipped
+            var expandedNodes = view.ViewModel.EnumerateNodesWithFlags(HierarchyNodeFlags.Expanded);
+            var expandedPaths = new List<string>();
+            foreach (var node in expandedNodes)
             {
-                GameObject gameObject = EditorUtility.EntityIdToObject(id) as GameObject;
+                // A scene's path is just its name. Eg: TestScene
+                if (view.Source.GetNodeTypeHandlerBase(node) is HierarchySceneHandler sceneHandler)
+                {
+                    expandedPaths.Add(sceneHandler.GetScene(node).name);
+                    continue;
+                }
+
+                // The node is a game object and not a scene
+                GameObject gameObject = EditorUtility.EntityIdToObject(view.Source.GetEntityIdFromNode(node)) as GameObject;
                 if (null != gameObject)
                 {
                     expandedPaths.Add(getSceneRelativePath(gameObject));
@@ -258,6 +204,25 @@ namespace Salo.Infrastructure.EditorExtensions
             }
 
             return gameObject;
+        }
+
+        // Get the Hierarchy node for a path saved by getExpandedPaths, or HierarchyNode.Null if not found
+        private static HierarchyNode findNodeByPath(HierarchyView view, string path)
+        {
+            // Scene paths have no '/'. Eg: TestScene
+            if (!path.Contains('/'))
+            {
+                var scene = SceneManager.GetSceneByName(path);
+                if (!scene.IsValid()) return HierarchyNode.Null;
+
+                return view.Source.GetNodeTypeHandler<HierarchySceneHandler>().GetOrCreateNode(scene);
+            }
+
+            // Object paths. Eg: TestScene/Cube[1]
+            var gameObject = findObjectByPath(path);
+            if (null == gameObject) return HierarchyNode.Null;
+
+            return view.Source.GetNodeFromEntityId(gameObject.GetEntityId());
         }
 
         // Cube[1] -> (Cube, 1)
