@@ -11,7 +11,7 @@ namespace Salo.Infrastructure.EditorExtensions
 {
     /// <summary>
     /// This class is used by EditorBootstrapper to save and restore the scene objects' expnaded and selected states
-    /// Object paths are saved instead of InstanceID since scenes will be reloaded as part of bootstrapping. Paths
+    /// Object paths are saved instead of EntityIds since scenes will be reloaded as part of bootstrapping. Paths
     /// are saved with index numbers to differentiate them from siblings with the same name.
     /// </summary>
     public static class SceneHierarchyPerserver
@@ -48,6 +48,23 @@ namespace Salo.Infrastructure.EditorExtensions
             }
         }
 
+        // Method on Unity's internal API. Converts a SceneHandle to an EntityId. ASSUMED (unverified)
+        // to be the ID the Hierarchy uses for a scene's row. If not, open scenes won't expand on Play.
+        private static MethodInfo sceneHandleToEntityIdMethodHolder;
+        private static MethodInfo sceneHandleToEntityIdMethod
+        {
+            get
+            {
+                if (null == sceneHandleToEntityIdMethodHolder)
+                {
+                    sceneHandleToEntityIdMethodHolder = typeof(SceneHandle).GetMethod("ToEntityId", BindingFlags.NonPublic | BindingFlags.Instance);
+                    Assert.IsNotNull(sceneHandleToEntityIdMethodHolder, "ToEntityId method not found on UnityEngine.SceneManagement.SceneHandle.");
+                }
+
+                return sceneHandleToEntityIdMethodHolder;
+            }
+        }
+
         private static Type hierarchyWindowType => typeof(Editor).Assembly.GetType("UnityEditor.SceneHierarchyWindow");
 
         private static EditorWindow hierarchyWindowHolder;
@@ -65,7 +82,33 @@ namespace Salo.Infrastructure.EditorExtensions
             }
         }
 
+        // Hierarchy state is a convenience that relies on Unity internals. Failures
+        // are logged instead of thrown so they never interrupt bootstrapping.
         public static void SaveHierarchyState()
+        {
+            try
+            {
+                saveHierarchyState();
+            }
+            catch (Exception exception)
+            {
+                Debug.LogWarning($"Could not save the Hierarchy state: {exception}");
+            }
+        }
+
+        public static void RestoreHierarchyState()
+        {
+            try
+            {
+                restoreHierarchyState();
+            }
+            catch (Exception exception)
+            {
+                Debug.LogWarning($"Could not restore the Hierarchy state: {exception}");
+            }
+        }
+
+        private static void saveHierarchyState()
         {
             var sceneLoadRuntimeData = SOLoaderEditor.GetUniqueAsset<SceneLoadRuntimeDataSO>();
 
@@ -83,7 +126,7 @@ namespace Salo.Infrastructure.EditorExtensions
             }
         }
 
-        public static void RestoreHierarchyState()
+        private static void restoreHierarchyState()
         {
             var sceneLoadRuntimeData = SOLoaderEditor.GetUniqueAsset<SceneLoadRuntimeDataSO>();
 
@@ -93,8 +136,8 @@ namespace Salo.Infrastructure.EditorExtensions
                 var scene = SceneManager.GetSceneByPath(scenePath);
                 if (!scene.IsValid()) continue;
 
-                var sceneInstanceId = scene.handle;
-                setExpandedMethod.Invoke(hierarchyWindow, new object[] { sceneInstanceId, true });
+                var sceneEntityId = (EntityId)sceneHandleToEntityIdMethod.Invoke(scene.handle, null);
+                setExpandedMethod.Invoke(hierarchyWindow, new object[] { sceneEntityId, true });
             }
 
             // Restore object expanded states
@@ -104,7 +147,7 @@ namespace Salo.Infrastructure.EditorExtensions
                 if (null == gameObject) continue;
 
                 // Invoke the method
-                setExpandedMethod.Invoke(hierarchyWindow, new object[] { gameObject.GetInstanceID(), true });
+                setExpandedMethod.Invoke(hierarchyWindow, new object[] { gameObject.GetEntityId(), true });
             }
 
             restoreSelection(sceneLoadRuntimeData.SelectedObjectPath);
@@ -115,14 +158,14 @@ namespace Salo.Infrastructure.EditorExtensions
         private static string[] getExpandedPaths()
         {
             // Invoke the method on the existing instance
-            var expandedIDs = (int[])getExpandedIDsMethod.Invoke(hierarchyWindow, null);
+            var expandedIDs = (EntityId[])getExpandedIDsMethod.Invoke(hierarchyWindow, null);
             if (null == expandedIDs || expandedIDs.Length == 0) return Array.Empty<string>();
 
-            // Convert instance IDs to GameObject paths
+            // Convert EntityIds to GameObject paths
             List<string> expandedPaths = new();
-            foreach (int id in expandedIDs)
+            foreach (EntityId id in expandedIDs)
             {
-                GameObject gameObject = EditorUtility.InstanceIDToObject(id) as GameObject;
+                GameObject gameObject = EditorUtility.EntityIdToObject(id) as GameObject;
                 if (null != gameObject)
                 {
                     expandedPaths.Add(getSceneRelativePath(gameObject));
