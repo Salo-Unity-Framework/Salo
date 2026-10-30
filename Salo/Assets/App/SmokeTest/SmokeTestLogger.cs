@@ -19,6 +19,9 @@ public class SmokeTestLogger : MonoBehaviour
     private static readonly object logLock = new();
     private static bool isRedrawQueued;
 
+    // Times each line. Unlike Time.time, it can be read from a non-main thread
+    private static readonly System.Diagnostics.Stopwatch stopwatch = new();
+
     // Raised on the main thread, at most once a frame, after something was logged
     private static event Action onLogChanged;
 
@@ -46,13 +49,14 @@ public class SmokeTestLogger : MonoBehaviour
     private static void addLine(string status, string message)
     {
         bool shouldQueueRedraw;
+        string line;
 
         // Lock because loaders may log from a non-main thread
         lock (logLock)
         {
-            stringBuilder.Append(status);
-            stringBuilder.Append(" ");
-            stringBuilder.AppendLine(message);
+            // Timestamped inside the lock so the times are in the same order as the lines
+            line = $"[{stopwatch.Elapsed.TotalSeconds:F3}] {status} {message}";
+            stringBuilder.AppendLine(line);
 
             // Queue redraw only if not already queued.
             // Reset to false by raiseLogChanged()
@@ -67,7 +71,7 @@ public class SmokeTestLogger : MonoBehaviour
             UniTask.Post(raiseLogChanged, PlayerLoopTiming.PostLateUpdate);
         }
 
-        Debug.Log($"[SmokeTest] {status} {message}");
+        Debug.Log($"[SmokeTest] {line}");
     }
 
     private static void raiseLogChanged()
@@ -95,6 +99,7 @@ public class SmokeTestLogger : MonoBehaviour
         stringBuilder.Clear();
         isRedrawQueued = false;
         onLogChanged = null;
+        stopwatch.Restart();
     }
 
 #if UNITY_EDITOR

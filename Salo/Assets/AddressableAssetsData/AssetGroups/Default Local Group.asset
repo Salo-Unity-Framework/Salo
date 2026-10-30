@@ -21,7 +21,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 23e5827d0c43d834f8f192a1e9148088
-    m_Address: Assets/App/Sandbox/Gauntlet/GauntletScene.unity
+    m_Address: Assets/App/SmokeTest/SmokeTestScene.unity
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0

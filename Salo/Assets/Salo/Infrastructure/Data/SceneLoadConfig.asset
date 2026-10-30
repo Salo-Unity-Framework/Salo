@@ -15,18 +15,18 @@ MonoBehaviour:
   bootstrapScene:
     m_AssetGUID: 1f219379dfe20c4468ea8da3a35db9c9
     m_SubObjectName: 
-    m_SubObjectGUID: 
     m_SubObjectType: 
+    m_SubObjectGUID: 
     m_EditorAssetChanged: 0
   firstScene:
-    m_AssetGUID: 61bd694c027e5c944874b8b975981071
+    m_AssetGUID: 23e5827d0c43d834f8f192a1e9148088
     m_SubObjectName: 
-    m_SubObjectGUID: 
     m_SubObjectType: 
+    m_SubObjectGUID: 
     m_EditorAssetChanged: 0
   titleScene:
-    m_AssetGUID: 95a2dfe1826d49043aa4203c1b6d1ce0
+    m_AssetGUID: 23e5827d0c43d834f8f192a1e9148088
     m_SubObjectName: 
-    m_SubObjectGUID: 
     m_SubObjectType: 
+    m_SubObjectGUID: 
     m_EditorAssetChanged: 0
