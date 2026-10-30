@@ -5,4 +5,5 @@ using UnityEngine;
 public class SmokeTestRuntimeDataSO : RuntimeDataSOBase
 {
     public GameObject BootstrapLoadedObject;
+    public GameObject SceneLoadedObject;
 }
