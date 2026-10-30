@@ -490,6 +490,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1920864809}
   - component: {fileID: 1920864810}
+  - component: {fileID: 1920864811}
   m_Layer: 0
   m_Name: BootstrapSmokeTest
   m_TagString: Untagged
@@ -525,6 +526,25 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BootstrapSmokeTest
   sceneLoadRuntimeData: {fileID: 11400000, guid: 9d5bed5df57da0f44afa92327c46b21e, type: 2}
+--- !u!114 &1920864811
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1920864808}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0609f0490aa926e44a1e0d51cc556ff8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BootstrapSmokeTestLoader
+  smokeTestRuntimeData: {fileID: 11400000, guid: 3bc073fe93d298b49897f66715a3cfc3, type: 2}
+  prefabReference:
+    m_AssetGUID: 88e70c52674d5964c9f6663129530694
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
 --- !u!1001 &2147460530
 PrefabInstance:
   m_ObjectHideFlags: 0

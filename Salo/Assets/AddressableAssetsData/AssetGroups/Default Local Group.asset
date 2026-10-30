@@ -25,6 +25,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 3bc073fe93d298b49897f66715a3cfc3
+    m_Address: Assets/App/SmokeTest/SmokeTestRuntimeData.asset
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 61bd694c027e5c944874b8b975981071
     m_Address: Assets/App/Sandbox/TestScene.unity
     m_ReadOnly: 0
@@ -32,6 +37,11 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 6dbb3e4f5d25ed540950dfad4280530f
     m_Address: Assets/Salo/Infrastructure/Data
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 88e70c52674d5964c9f6663129530694
+    m_Address: Assets/App/SmokeTest/BootstrapLoadedObject.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
