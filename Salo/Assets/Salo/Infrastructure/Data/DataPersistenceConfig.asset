@@ -12,8 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0490a35877b9f74419eab336abddc651, type: 3}
   m_Name: DataPersistenceConfig
   m_EditorClassIdentifier: 
-  dataPersistor: {fileID: 11400000, guid: 883312e1a95a6264ea3cd1368899d3dc, type: 2}
+  dataPersistor: {fileID: 11400000, guid: 4bf6546cbcb241e43abfd78d6d22f8f6, type: 2}
   persistedRuntimeDatas:
   - {fileID: 11400000, guid: ff6581bb15d982049b6bdc7eee1e92b0, type: 2}
+  - {fileID: 11400000, guid: 3bc073fe93d298b49897f66715a3cfc3, type: 2}
   persistedConfigs:
   - {fileID: 11400000, guid: 882bad3e0d8e28147b75d7dcdd78eb6f, type: 2}

@@ -1,10 +1,13 @@
 using Salo.Infrastructure;
+using TMPro;
 using UnityEngine;
 
 public class SmokeTestSceneManager : MonoBehaviour
 {
     [SerializeField] private SmokeTestRuntimeDataSO smokeTestRuntimeData;
     [SerializeField] private SceneReference nextSceneReference;
+
+    [SerializeField] private TMP_InputField persistedInputUI;
 
     private void OnEnable()
     {
@@ -19,6 +22,13 @@ public class SmokeTestSceneManager : MonoBehaviour
     private void Start()
     {
         SmokeTestLogger.LogPassed("SmokeTestScene Start called");
+
+        // Update PersistedInput value from persisted data when the scene starts.
+        // The persisted data is restored in BootstrapScene.
+        if (null != smokeTestRuntimeData.PersistedString)
+        {
+            persistedInputUI.SetTextWithoutNotify(smokeTestRuntimeData.PersistedString);
+        }
     }
 
     private void handleSceneReady()
@@ -47,5 +57,15 @@ public class SmokeTestSceneManager : MonoBehaviour
     public void HandleLoadNextSceneClicked()
     {
         SceneLoadEvents.MajorSceneLoadRequested(nextSceneReference);
+    }
+
+    public void HandlePersistedInputValueChanged(string value)
+    {
+        smokeTestRuntimeData.PersistedString = value;
+    }
+
+    public void HandlePersistClicked()
+    {
+        smokeTestRuntimeData.Save();
     }
 }
