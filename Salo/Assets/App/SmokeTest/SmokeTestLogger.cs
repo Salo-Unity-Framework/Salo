@@ -46,6 +46,12 @@ public class SmokeTestLogger : MonoBehaviour
         addLine("<color=#FF5555>FAILED</color>", message);
     }
 
+    // Using Smoke test log display to log errors too
+    public static void LogError(string message)
+    {
+        addLine("<color=#FFAA33>ERROR</color>", message);
+    }
+
     private static void addLine(string status, string message)
     {
         bool shouldQueueRedraw;
@@ -114,6 +120,18 @@ public class SmokeTestLogger : MonoBehaviour
     private void debugLogFailedLine()
     {
         LogFailed("Debug: Test failed. Here's a long line with information that explains why the test failed, and some more, little more. Okay that should do.");
+    }
+
+    [ContextMenu("Throw exception")]
+    private void debugThrowException()
+    {
+        throw new InvalidOperationException("Debug: Test exception.");
+    }
+
+    [ContextMenu("Log Unity error from a worker thread")]
+    private void debugLogErrorFromWorkerThread()
+    {
+        System.Threading.Tasks.Task.Run(() => Debug.LogError("Debug: Unity error from a worker thread."));
     }
 
 #endif
