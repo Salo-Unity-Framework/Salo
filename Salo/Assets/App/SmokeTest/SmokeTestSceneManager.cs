@@ -1,4 +1,6 @@
 using Salo.Infrastructure;
+using System;
+using System.Globalization;
 using TMPro;
 using UnityEngine;
 
@@ -8,6 +10,7 @@ public class SmokeTestSceneManager : MonoBehaviour
     [SerializeField] private SceneReference nextSceneReference;
 
     [SerializeField] private TMP_InputField persistedInputUI;
+    [SerializeField] private TMP_Text persistedDateTimeTextUI;
 
     private void OnEnable()
     {
@@ -23,12 +26,15 @@ public class SmokeTestSceneManager : MonoBehaviour
     {
         SmokeTestLogger.LogPassed("SmokeTestScene Start called");
 
-        // Update PersistedInput value from persisted data when the scene starts.
+        // Update UI values from persisted data when the scene starts.
         // The persisted data is restored in BootstrapScene.
         if (null != smokeTestRuntimeData.PersistedString)
         {
             persistedInputUI.SetTextWithoutNotify(smokeTestRuntimeData.PersistedString);
         }
+
+        // Invariant culture so the month and AM/PM are in English on every device
+        persistedDateTimeTextUI.text = smokeTestRuntimeData.PersistedDateTime.ToString("dd-MMM-yyyy h:mmtt", CultureInfo.InvariantCulture);
     }
 
     private void handleSceneReady()
@@ -67,5 +73,21 @@ public class SmokeTestSceneManager : MonoBehaviour
     public void HandlePersistClicked()
     {
         smokeTestRuntimeData.Save();
+    }
+
+    public void HandleNowClicked()
+    {
+        smokeTestRuntimeData.PersistedDateTime = DateTime.Now;
+
+        // Invariant culture so the month and AM/PM are in English on every device
+        persistedDateTimeTextUI.text = smokeTestRuntimeData.PersistedDateTime.ToString("dd-MMM-yyyy h:mmtt", CultureInfo.InvariantCulture);
+    }
+
+    public void HandleResetClicked()
+    {
+        smokeTestRuntimeData.ResetData();
+
+        persistedInputUI.SetTextWithoutNotify(smokeTestRuntimeData.PersistedString);
+        persistedDateTimeTextUI.text = smokeTestRuntimeData.PersistedDateTime.ToString("dd-MMM-yyyy h:mmtt", CultureInfo.InvariantCulture);
     }
 }

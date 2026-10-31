@@ -1,4 +1,7 @@
+using Cysharp.Threading.Tasks;
 using Salo.Infrastructure;
+using System;
+using System.Globalization;
 using UnityEngine;
 
 [CreateAssetMenu(fileName = "SmokeTestRuntimeData", menuName = "Salo/Runtime Data/SmokeTestRuntimeDataSO")]
@@ -8,4 +11,36 @@ public class SmokeTestRuntimeDataSO : RuntimeDataSOBase, IPersistable
     public GameObject SceneLoadedObject;
 
     [Persisted] public string PersistedString;
+
+    // Non-Serializable type data with Serializable backing field.
+    // Handle in "overridden" Save and Load.
+    public DateTime PersistedDateTime;
+    [Persisted, InspectorReadOnly, SerializeField] private string persistedDateTimeString;
+
+    // "Override" of the extension method to run custom code before saving.
+    public void Save()
+    {
+        // Convert and assign value of non-Serializable type to Serializable type so it gets saved.
+        // ISO 8601 format. Any format works as long as you use the same one when converting back.
+        persistedDateTimeString = PersistedDateTime.ToString("o");
+        PersistableExtensions.Save(this); // like base.Save() but for extension methods
+    }
+
+    public async UniTask Load()
+    {
+        // Load data and then convert and assign back the non-Serializable value
+        await PersistableExtensions.Load(this); // like base.Load() but for extension methods
+
+        if (string.IsNullOrEmpty(persistedDateTimeString))
+        {
+            PersistedDateTime = default;
+        }
+        else if (!DateTime.TryParse(persistedDateTimeString, null, DateTimeStyles.RoundtripKind, out PersistedDateTime))
+        {
+            SmokeTestLogger.LogFailed($"Parsing DateTime from: {persistedDateTimeString}");
+
+            // Parse failed. Assign default
+            PersistedDateTime = DateTime.MinValue;
+        }
+    }
 }
