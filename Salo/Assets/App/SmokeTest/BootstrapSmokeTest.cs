@@ -5,6 +5,10 @@ public class BootstrapSmokeTest : MonoBehaviour
 {
     [SerializeField] private SceneLoadRuntimeDataSO sceneLoadRuntimeData;
 
+    // Reference to scene loaded object - will be assigned in one scene,
+    // unloaded, and checked in another to test its unload status
+    public static GameObject SceneLoadedObject { get; set; }
+
     private void OnEnable()
     {
         SceneLoadEvents.OnSceneReady += handleSceneReady;

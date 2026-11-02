@@ -39,5 +39,26 @@ public class SmokeTestScene2Manager : MonoBehaviour
         {
             SmokeTestLogger.LogPassed("Scene loaded object cleared in SmokeTestScene2");
         }
+
+        // Check that the scene resource left memory. Its bundle unloads with all its assets
+        // destroyed, so the reference turns null. Builds only: the Editor's default
+        // Play Mode Script loads from the AssetDatabase, so nothing unloads.
+#if UNITY_EDITOR
+        SmokeTestLogger.LogInfo("Scene loaded object leaving memory: checked only in builds");
+#else
+        if (BootstrapSmokeTest.SceneLoadedObject is null)
+        {
+            // 'is null' skips Unity's == overload, so it's only true if never assigned
+            SmokeTestLogger.LogFailed("Scene loaded object never loaded, so leaving memory can't be checked");
+        }
+        else if (null != BootstrapSmokeTest.SceneLoadedObject)
+        {
+            SmokeTestLogger.LogFailed("Scene loaded object still in memory in SmokeTestScene2");
+        }
+        else
+        {
+            SmokeTestLogger.LogPassed("Scene loaded object left memory in SmokeTestScene2");
+        }
+#endif
     }
 }

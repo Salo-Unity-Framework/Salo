@@ -28,6 +28,8 @@ public class SceneSmokeTestLoader : SceneResourceLoaderBase
         loadedHandle = handle;
         smokeTestRuntimeData.SceneLoadedObject = handle.Result;
         SmokeTestLogger.LogPassed($"SmokeTestScene prefab loaded: {handle.Result.name}");
+
+        BootstrapSmokeTest.SceneLoadedObject = handle.Result; // to check unload in next scene
     }
 
     public override UniTask Unload()
