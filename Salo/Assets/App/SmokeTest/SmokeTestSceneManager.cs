@@ -3,6 +3,7 @@ using System;
 using System.Globalization;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Diagnostics;
 
 public class SmokeTestSceneManager : MonoBehaviour
 {
@@ -89,5 +90,14 @@ public class SmokeTestSceneManager : MonoBehaviour
 
         persistedInputUI.SetTextWithoutNotify(smokeTestRuntimeData.PersistedString);
         persistedDateTimeTextUI.text = smokeTestRuntimeData.PersistedDateTime.ToString("dd-MMM-yyyy h:mmtt", CultureInfo.InvariantCulture);
+    }
+
+    public void HandleForceCrashClicked()
+    {
+#if UNITY_EDITOR
+        Debug.LogWarning("Force Crash request ignored in Editor since it would crash the Editor");
+#else
+        Utils.ForceCrash(ForcedCrashCategory.AccessViolation);
+#endif
     }
 }
