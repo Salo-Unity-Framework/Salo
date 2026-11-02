@@ -52,6 +52,12 @@ public class SmokeTestLogger : MonoBehaviour
         addLine("<color=#FFAA33>ERROR</color>", message);
     }
 
+    // For lines that aren't checks, such as the build details
+    public static void LogInfo(string message)
+    {
+        addLine("<color=#66BBFF>INFO</color>", message);
+    }
+
     private static void addLine(string status, string message)
     {
         bool shouldQueueRedraw;

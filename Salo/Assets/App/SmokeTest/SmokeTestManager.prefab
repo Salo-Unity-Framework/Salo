@@ -415,6 +415,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1497174874024382514}
   - component: {fileID: 3181823761535994453}
+  - component: {fileID: 4493508228526768318}
   m_Layer: 0
   m_Name: SmokeTestManager
   m_TagString: Untagged
@@ -452,6 +453,18 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GauntletManager
   logTextUI: {fileID: 3404510662001913843}
+--- !u!114 &4493508228526768318
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4998594610925710983}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c35dbf0cd738410db59c2f5795ea74b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SmokeTestBuildInfo
 --- !u!1 &5043613869783470803
 GameObject:
   m_ObjectHideFlags: 0
