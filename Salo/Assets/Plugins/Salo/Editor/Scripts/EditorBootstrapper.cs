@@ -112,6 +112,7 @@ namespace Salo.Infrastructure.EditorExtensions
             var sceneLoadRuntimeData = SOLoaderEditor.GetUniqueAsset<SceneLoadRuntimeDataSO>();
             if (openSceneType == OpenSceneType.Others)
             {
+                SceneLoadEvents.OnFirstSceneLoadRequested -= handleFirstSceneLoadRequested;
                 SceneLoadEvents.OnFirstSceneLoadRequested += handleFirstSceneLoadRequested;
             }
         }

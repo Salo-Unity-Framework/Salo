@@ -43,7 +43,7 @@ namespace Salo.Infrastructure
         public string SelectedObjectPath;
 
         // Used as key in SessionState. Normally, FirstSceneLoader handles OnFirstSceneLoadRequested events.
-        // However, on OpenSceneType.Others, EditorBootstrapper hijacks the event and takes over.
+        // However, on OpenSceneType.Others, EditorBootstrapper hijacks the first event and takes over.
         public const string OPEN_SCENE_TYPE_KEY = "OPEN_SCENE_TYPE";
 #endif
     }

@@ -70,6 +70,7 @@ namespace Salo.Infrastructure
                 // If found, call the "override" method on the concrete type
                 methodInfo.Invoke(persistable, null);
             }
+            else
             {
                 // Method not found declared on the concrete implementing task. Call the default extension method
                 persistable.Save();

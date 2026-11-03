@@ -5,10 +5,16 @@ namespace Salo.Infrastructure
     /// <summary>
     /// This bootstrapped system normally handles request for FirstScene load.
     /// An exception is when during Editor Play, EditorBootstrapper hijacks
-    /// the event to load the Editor open scene instead of FirstScene.
+    /// the first event to load the Editor open scene instead of FirstScene
     /// </summary>
     public class FirstSceneLoader : MonoBehaviour
     {
+
+#if UNITY_EDITOR
+        // EditorBootstrapper should hijack only the first FirstSceneLoad request. Later ones are game restarts
+        private bool hasReceivedRequest;
+#endif
+
         private void OnEnable()
         {
             SceneLoadEvents.OnFirstSceneLoadRequested += handleFirstSceneLoadRequested;
@@ -26,6 +32,9 @@ namespace Salo.Infrastructure
             // In that case, proceed as normal with FirstScene load. Else on Editor,
             // ignore this if EditorBootstrapper will take over (Others scene type).
 
+            var isFirstRequest = !hasReceivedRequest;
+            hasReceivedRequest = true;
+
             var openSceneTypeString = UnityEditor.SessionState.GetString(SceneLoadRuntimeDataSO.OPEN_SCENE_TYPE_KEY, null);
 
             if (string.IsNullOrEmpty(openSceneTypeString))
@@ -35,8 +44,9 @@ namespace Salo.Infrastructure
             else
             {
                 // Else EditorBootatrapper will take over on OpenSceneType of 'Others'. Ignore this event
+                // The 'return' should be run on the first FirstSceneLoad request only.
                 var openSceneType = System.Enum.Parse<OpenSceneType>(openSceneTypeString);
-                if (openSceneType == OpenSceneType.Others) return;
+                if (isFirstRequest && (openSceneType == OpenSceneType.Others)) return;
             }
 #endif
 
