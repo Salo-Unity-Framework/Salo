@@ -1,4 +1,5 @@
 using Cysharp.Threading.Tasks;
+using System;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
 using UnityEngine.Assertions;
@@ -31,7 +32,7 @@ namespace Salo.Infrastructure
             SceneLoadEvents.OnTitleSceneLoadRequested -= handleTitleSceneLoadRequested;
         }
 
-        private async void handleMajorSceneLoadRequested(SceneReference sceneReference)
+        private void handleMajorSceneLoadRequested(SceneReference sceneReference)
         {
             if (isLoadingMajorScene)
             {
@@ -45,30 +46,50 @@ namespace Salo.Infrastructure
                 return;
             }
 
-            isLoadingMajorScene = true;
+            loadMajorSceneAndResources(sceneReference).Forget();
+        }
 
-            // Fade out if fader is assigned
-            var sceneLoadRuntimeData = InfrastructureSOHolder.Instance.SceneLoadRuntimeData;
-            if (null != sceneLoadRuntimeData.CurrentSceneFader)
+        private async UniTaskVoid loadMajorSceneAndResources(SceneReference sceneReference)
+        {
+            isLoadingMajorScene = true;
+            var isSuccess = false;
+
+            try
             {
-                SceneLoadEvents.FadeOutStarted();
-                await sceneLoadRuntimeData.CurrentSceneFader.FadeOut();
+                // Fade out if fader is assigned
+                var sceneLoadRuntimeData = InfrastructureSOHolder.Instance.SceneLoadRuntimeData;
+                if (null != sceneLoadRuntimeData.CurrentSceneFader)
+                {
+                    SceneLoadEvents.FadeOutStarted();
+                    await sceneLoadRuntimeData.CurrentSceneFader.FadeOut();
+                }
+
+                SceneLoadEvents.SceneLoadStarted();
+
+                // Unload current major scene and its resources if any
+                await unloadCurrentSceneAndResources();
+
+                isSuccess = await loadMajorScene(sceneReference);
+
+                if (isSuccess)
+                {
+                    SceneLoadEvents.MajorSceneLoaded();
+                    await SceneResourceManager.Instance.Load();
+                }
+            }
+            catch (Exception exception)
+            {
+                // A fader, loader or event handler threw. Treat it as a failed
+                // load, so isLoadingMajorScene is cleared and loads can resume
+                Debug.LogException(exception);
+                isSuccess = false;
             }
 
-            SceneLoadEvents.SceneLoadStarted();
-
-            // Unload current major scene and its resources if any
-            await unloadCurrentSceneAndResources();
-
-            var isSuccess = await loadMajorScene(sceneReference);
+            // Cleared before the events, so their handlers can request another load
+            isLoadingMajorScene = false;
 
             if (isSuccess)
             {
-                SceneLoadEvents.MajorSceneLoaded();
-
-                await SceneResourceManager.Instance.Load();
-
-                isLoadingMajorScene = false;
                 SceneLoadEvents.SceneReady();
 
                 // Note: SceneFaders may implement their own fade-in logic. If they do, they
@@ -77,7 +98,6 @@ namespace Salo.Infrastructure
             }
             else
             {
-                isLoadingMajorScene = false;
                 SceneLoadEvents.MajorSceneLoadFailed();
             }
         }
