@@ -16,6 +16,15 @@ namespace Salo.Infrastructure
             => OnFirstSceneLoadRequested?.Invoke();
 
         /// <summary>
+        /// AppBootstrap.bootstrap() threw, so the first scene may never be requested.
+        /// Invoked by AppBootstrap. Salo doesn't handle it: the game decides what
+        /// to show, e.g. an error display in BootstrapScene.
+        /// </summary>
+        public static event Action OnBootstrapFailed;
+        public static void BootstrapFailed()
+            => OnBootstrapFailed?.Invoke();
+
+        /// <summary>
         /// Request to load a Major scene. Handled by SceneLoadManager
         /// </summary>
         public static event Action<SceneReference> OnMajorSceneLoadRequested;

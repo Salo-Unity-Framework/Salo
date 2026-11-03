@@ -6,7 +6,7 @@ public class SmokeTestAppBootstrap : AppBootstrap
 {
     [SerializeField] private SmokeTestRuntimeDataSO smokeTestRuntimeData;
 
-    protected override async UniTaskVoid bootstrap()
+    protected override async UniTask bootstrap()
     {
         // Not calling base.bootstrap() since we want to insert logic between
         // resource loading and the request for first scene load.
