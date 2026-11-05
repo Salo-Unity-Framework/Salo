@@ -13,7 +13,7 @@ public class SmokeTestRuntimeDataSO : RuntimeDataSOBase, IPersistable
     [Persisted] public string PersistedString;
 
     // Non-Serializable type data with Serializable backing field.
-    // Handle in "overridden" Save and Load.
+    // Handle in "overridden" Save, Load and ResetData.
     public DateTime PersistedDateTime;
     [Persisted, InspectorReadOnly, SerializeField] private string persistedDateTimeString;
 
@@ -42,5 +42,13 @@ public class SmokeTestRuntimeDataSO : RuntimeDataSOBase, IPersistable
             // Parse failed. Assign default
             PersistedDateTime = DateTime.MinValue;
         }
+    }
+
+    // "Override" of the extension method. Reset the non-Serializable value too,
+    // or the next Save converts the old DateTime back into the string field.
+    public void ResetData()
+    {
+        PersistableExtensions.ResetData(this); // like base.ResetData() but for extension methods
+        PersistedDateTime = default;
     }
 }

@@ -7,21 +7,13 @@ using UnityEditor;
 namespace Salo.Infrastructure
 {
     /// <summary>
-    /// Base class for Runtime Data SOs. Subclass SOs should contain data that
-    /// do not persist across app sessions and will be changed during runtime.
-    /// On exiting Editor Play, serialized fields will be reset to default.
+    /// Base class for Runtime Data SOs. Subclass SOs hold data that game logic changes
+    /// during runtime. When Editor Play ends, every field is reset to its type's
+    /// default, so values set during Play don't carry over. To persist fields
+    /// across sessions, implement IPersistable and mark them [Persisted].
     /// </summary>
     public abstract class RuntimeDataSOBase : ScriptableObject
     {
-        // Pre-emptive implementation of IPersistable method since the
-        // implementation will be the same for all Runtime data
-        public virtual void ResetData()
-        {
-            ScriptableObjectHelper.ResetToTypeDefaults(this);
-
-            // NOTE: Data is not yet written to disk. Save has to be called to do that
-        }
-
 #if UNITY_EDITOR
 
         private void OnEnable()
@@ -39,7 +31,21 @@ namespace Salo.Infrastructure
             if (state == PlayModeStateChange.EnteredEditMode)
             {
                 // Note: "this" can be null for in-memory SO assets (for instance)
-                if (null != this) ScriptableObjectHelper.ResetToTypeDefaults(this);
+                if (null != this) resetToTypeDefaults();
+            }
+        }
+
+        // Reset every field to its type's default, including private fields declared on
+        // base classes. Fields marked [NonSerialized] are skipped. Field initializers
+        // are ignored, so `int lives = 3` becomes 0, for example.
+        private void resetToTypeDefaults()
+        {
+            foreach (var field in ReflectionHelper.GetInstanceFields(GetType()))
+            {
+                // Skip fields marked with [NonSerialized]
+                if (field.IsNotSerialized) continue;
+
+                ReflectionHelper.SetToTypeDefault(this, field);
             }
         }
 

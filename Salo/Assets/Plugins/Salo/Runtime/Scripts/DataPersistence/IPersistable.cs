@@ -11,13 +11,6 @@ namespace Salo.Infrastructure
     /// </summary>
     public interface IPersistable
     {
-        /// <summary>
-        /// Reset fields to their original values. The reset logic will depend on the type of
-        /// implementation so this cannot be a default extension method like Save and Load.
-        /// For Runtime Data SOs, this should simply be a call to
-        /// ScriptableObjectHelper.ResetToTypeDefaults.
-        /// </summary>
-        public void ResetData();
     }
 
     public static class PersistableExtensions
@@ -50,6 +43,18 @@ namespace Salo.Infrastructure
             if (string.IsNullOrEmpty(json)) return; // Error/Warning already logged by DataPersistenceManager
 
             JsonUtility.FromJsonOverwrite(json, persistable);
+        }
+
+        /// <summary>
+        /// Reset the [Persisted] fields to their type's defaults. Other fields keep their values.
+        /// Like Save, a class can "override" this by declaring its own public ResetData(), for
+        /// example to also reset a non-Serializable value saved through a [Persisted] field.
+        /// Call PersistableExtensions.ResetData(this) from it, like base.ResetData().
+        /// This doesn't write to disk: call Save afterwards for that.
+        /// </summary>
+        public static void ResetData(this IPersistable persistable)
+        {
+            PersistenceHelper.ResetPersistedFields(persistable);
         }
     }
 }

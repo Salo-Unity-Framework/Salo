@@ -20,7 +20,7 @@ namespace Salo.Infrastructure
             PlayerPrefs.DeleteKey(key);
 
             // Write to disk now. Unity otherwise writes PlayerPrefs only on a clean
-            // quit, so a crash or the OS killing the app would lose this save.
+            // quit, so a crash or the OS killing the app would lose this clear.
             PlayerPrefs.Save();
             return true;
         }

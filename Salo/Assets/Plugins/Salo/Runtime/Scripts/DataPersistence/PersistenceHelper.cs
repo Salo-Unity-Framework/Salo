@@ -4,7 +4,6 @@ using System;
 using System.Collections.Generic;
 using System.Reflection;
 using UnityEngine;
-using UnityEngine.Pool;
 
 namespace Salo.Infrastructure
 {
@@ -24,7 +23,7 @@ namespace Salo.Infrastructure
             var jsonObject = JSON.Parse(fullJson) as JSONObject;
 
             // Remove the non-[Persisted] fields
-            var nonPersistedFieldNames = getNonPersisedFields(persistable.GetType());
+            var nonPersistedFieldNames = getNonPersistedFields(persistable.GetType());
             foreach (var key in nonPersistedFieldNames)
             {
                 jsonObject.Remove(key);
@@ -33,20 +32,18 @@ namespace Salo.Infrastructure
             return jsonObject.ToString();
         }
 
-        private static string[] getNonPersisedFields(Type type)
+        private static string[] getNonPersistedFields(Type type)
         {
             if (nonPersistedFields.ContainsKey(type))
             {
                 return nonPersistedFields[type];
             }
 
-            var list = ListPool<string>.Get();
-            list.Clear();
+            var list = new List<string>();
 
-            var fieldInfos = type.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
-            foreach (FieldInfo fieldInfo in fieldInfos)
+            foreach (var fieldInfo in ReflectionHelper.GetInstanceFields(type))
             {
-                // Save fields without the [Persisted] attribute
+                // Get fields without the [Persisted] attribute
                 if (!Attribute.IsDefined(fieldInfo, typeof(PersistedAttribute)))
                 {
                     list.Add(fieldInfo.Name);
@@ -55,6 +52,19 @@ namespace Salo.Infrastructure
 
             nonPersistedFields[type] = list.ToArray();
             return nonPersistedFields[type];
+        }
+
+        // Reset only the [Persisted] fields to their type defaults, including private
+        // ones declared on base classes. Other fields keep their values.
+        public static void ResetPersistedFields(IPersistable persistable)
+        {
+            foreach (var fieldInfo in ReflectionHelper.GetInstanceFields(persistable.GetType()))
+            {
+                if (Attribute.IsDefined(fieldInfo, typeof(PersistedAttribute)))
+                {
+                    ReflectionHelper.SetToTypeDefault(persistable, fieldInfo);
+                }
+            }
         }
 
         // If a persistable is cast as IPersistable, calling Save or Load on it will call the extension method instead
@@ -98,6 +108,26 @@ namespace Salo.Infrastructure
             {
                 // Method not found declared on the concrete implementing task. Call the default extension method
                 await persistable.Load();
+            }
+        }
+
+        // If a persistable is cast as IPersistable, calling ResetData on it will call the extension method instead
+        // of the method on the concrete implementation. Make sure to call the concrete class's method if it exists
+        public static void CallConcreteResetData(IPersistable persistable)
+        {
+            var type = persistable.GetType(); // The concrete type
+            var methodName = nameof(PersistableExtensions.ResetData); // We just need the name as string
+            var methodInfo = type.GetMethod(methodName, BindingFlags.Instance | BindingFlags.Public | BindingFlags.DeclaredOnly);
+
+            if (null != methodInfo)
+            {
+                // If found, call the "override" method on the concrete type
+                methodInfo.Invoke(persistable, null);
+            }
+            else
+            {
+                // Method not found declared on the concrete implementing type. Call the default extension method
+                persistable.ResetData();
             }
         }
     }

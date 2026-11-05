@@ -67,21 +67,12 @@ namespace Salo.Infrastructure
             {
                 if (runtimeData is IPersistable persistable)
                 {
-                    persistable.ResetData();
+                    PersistenceHelper.CallConcreteResetData(persistable);
                     PersistenceHelper.CallConcreteSave(persistable);
                 }
             }
 
-            // Get the list of persisted configs and process the ones that are actually IPersistables
-            var configs = InfrastructureSOHolder.Instance.DataPersistenceConfig.PersistedConfigs;
-            foreach (var config in configs)
-            {
-                if (config is IPersistable persistable)
-                {
-                    persistable.ResetData();
-                    PersistenceHelper.CallConcreteSave(persistable);
-                }
-            }
+            // NOTE: ConfigSOs are never reset. Their values are design-time values that game logic doesn't change.
         }
 
         // Cannot get and store persistor on Awake since this is a StaticInstanceOf too. Which mean it shares
