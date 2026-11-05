@@ -18,6 +18,10 @@ namespace Salo.Infrastructure
         public override bool TryClearData(string key)
         {
             PlayerPrefs.DeleteKey(key);
+
+            // Write to disk now. Unity otherwise writes PlayerPrefs only on a clean
+            // quit, so a crash or the OS killing the app would lose this save.
+            PlayerPrefs.Save();
             return true;
         }
 
@@ -47,6 +51,10 @@ namespace Salo.Infrastructure
         public override bool TryWriteString(string key, string value)
         {
             PlayerPrefs.SetString(key, value);
+
+            // Write to disk now. Unity otherwise writes PlayerPrefs only on a clean
+            // quit, so a crash or the OS killing the app would lose this save.
+            PlayerPrefs.Save();
             return true;
         }
     }

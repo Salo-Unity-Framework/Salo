@@ -29,8 +29,9 @@ namespace Salo.Infrastructure
         public abstract UniTask<(bool isSuccess, string value)> TryReadString(string key);
 
         /// <summary>
-        /// Delete persisted data associated with the given key. Note that this should delete
-        /// the data and is not a data reset. It should be considered a debug tool
+        /// Delete persisted data associated with the given key. Note that this
+        /// should delete the data and is not a data reset. It should be
+        /// considered a debug tool. Should also write to disk.
         /// </summary>
         /// <returns>true if the clear was successful</returns>
         public abstract bool TryClearData(string key);
