@@ -14,18 +14,22 @@ namespace Salo.Infrastructure
     /// </summary>
     public abstract class RuntimeDataSOBase : ScriptableObject
     {
+        protected virtual void OnEnable()
+        {
+
 #if UNITY_EDITOR
-
-        private void OnEnable()
-        {
             EditorApplication.playModeStateChanged += handlePlayModeStateChanged;
+#endif
         }
 
-        private void OnDisable()
+        protected virtual void OnDisable()
         {
+#if UNITY_EDITOR
             EditorApplication.playModeStateChanged -= handlePlayModeStateChanged;
+#endif
         }
 
+#if UNITY_EDITOR
         private void handlePlayModeStateChanged(PlayModeStateChange state)
         {
             if (state == PlayModeStateChange.EnteredEditMode)
@@ -48,7 +52,6 @@ namespace Salo.Infrastructure
                 ReflectionHelper.SetToTypeDefault(this, field);
             }
         }
-
 #endif
     }
 }
