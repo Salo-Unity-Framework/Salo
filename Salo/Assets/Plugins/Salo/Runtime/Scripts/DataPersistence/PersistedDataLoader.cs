@@ -33,9 +33,7 @@ namespace Salo.Infrastructure
 
             try
             {
-                // persistable.Load calls the extension method and not the concrete "override"
-                // on the implmenetor class. Use this to call that concrete method.
-                await PersistenceHelper.CallConcreteLoad(persistable);
+                await persistable.Load();
             }
             catch (Exception exception)
             {

@@ -5,20 +5,34 @@ namespace Salo.Infrastructure
 {
     /// <summary>
     /// This is meant to be implemented by RuntimeDataSOBase (and rarely ConfigSOBase - and other types too)
-    /// subclasses that have [Persisted] fields. The extension methods on IPersistable allow us to add
-    /// extended functionality to classes without affecting inheritance. C# 8+ default interface
-    /// methods are not yet supported by IL2CPP.
+    /// subclasses that have [Persisted] fields. Being an interface, it doesn't affect inheritance.
+    ///
+    /// Save, Load and ResetData are default interface methods, so a call through an IPersistable
+    /// reference (as the framework makes) reaches a class's own version. A class "overrides"
+    /// one by declaring a public method with the exact same signature. The defaults only
+    /// forward to PersistableExtensions, which explains why.
     /// </summary>
     public interface IPersistable
     {
+        void Save() => PersistableExtensions.Save(this);
+        UniTask Load() => PersistableExtensions.Load(this);
+        void ResetData() => PersistableExtensions.ResetData(this);
     }
 
+    /// <summary>
+    /// The default implementations of IPersistable's methods. They live here rather than in the interface for two reasons:
+    /// - For IPersistables to call the base interface methods. A class's Save() can't call its interface default - C# has
+    ///   no base call for interface methods. So a class's Save() calls PersistableExtensions.Save(this) instead.
+    /// - IPersistables don't automatically inherit interface default methods (think multiple interfaces with
+    ///   same method names - which to inherit?). An IPersistable that doesn't declare its own Save()
+    ///   needs these extension methods so Save() can be called on a variable of its own type
+    /// </summary>
     public static class PersistableExtensions
     {
-        // NOTE: Data types that cannot be serialized can instead be converted and
-        // saved to a Serializable field on an overridden Save(). This should be
-        // done before calling base.Save(). Similarly on load, those fields can
-        // be converted back on overridden Load() after calling base.Load().
+        // NOTE: Data types that cannot be serialized can instead be converted and saved to
+        // a Serializable field on an overridden Save(). This should be done before calling
+        // PersistableExtensions.Save(this). Similarly on load, those fields can be
+        // converted back on overridden Load() after PersistableExtensions.Load.
 
         /// <summary>
         /// Save should be called explicitly whenever data on the instance needs to be saved.
@@ -33,8 +47,8 @@ namespace Salo.Infrastructure
         }
 
         /// <summary>
-        /// Load is called on IPersistables assigned (manually) to DataPersistenceConfig.PersistedConfigs
-        /// by PersistedDataLoader as part of the bootstrap flow.
+        /// Load is called on IPersistables assigned (manually) to DataPersistenceConfig's PersistedConfigs
+        /// and PersistedRuntimeDatas by PersistedDataLoader as part of the bootstrap flow.
         /// </summary>
         public static async UniTask Load(this IPersistable persistable)
         {

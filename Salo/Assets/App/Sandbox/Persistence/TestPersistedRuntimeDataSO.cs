@@ -22,20 +22,20 @@ public class TestPersistedRuntimeDataSO : RuntimeDataSOBase, IPersistable
     // Persisted list of floats
     [Persisted] public List<float> PersistedRuntimeFloats;
 
-    // "Override" of the extension method to run custom code before saving.
+    // "Override" of IPersistable's default to run custom code before saving.
     // For example, convert non-Serializable fields to Serializable ones.
     public void Save()
     {
         // Convert and assign value of non-Serializable type to Serializable type so it gets saved.
         // ISO 8601 format. Any format works as long as you use the same one when converting back.
         persistedDateTimeString = PersistedDateTime.ToString("o"); 
-        PersistableExtensions.Save(this); // like base.Save() but for extension methods
+        PersistableExtensions.Save(this); // like base.Save() but for interface defaults
     }
 
     public async UniTask Load()
     {
         // Load data and then convert and assign back the non-Serializable value
-        await PersistableExtensions.Load(this); // like base.Load() but for extension methods
+        await PersistableExtensions.Load(this); // like base.Load() but for interface defaults
 
         // Using DateTimeStyles.RoundtripKind since we did PersistedDateTime.ToString("o"); 
         if (!DateTime.TryParse(persistedDateTimeString, null, DateTimeStyles.RoundtripKind, out PersistedDateTime))
@@ -45,11 +45,11 @@ public class TestPersistedRuntimeDataSO : RuntimeDataSOBase, IPersistable
         }
     }
 
-    // "Override" of the extension method. Reset the non-Serializable value too,
+    // "Override" of IPersistable's default. Reset the non-Serializable value too,
     // or the next Save converts the old DateTime back into the string field.
     public void ResetData()
     {
-        PersistableExtensions.ResetData(this); // like base.ResetData() but for extension methods
+        PersistableExtensions.ResetData(this); // like base.ResetData() but for interface defaults
         PersistedDateTime = default;
     }
 }

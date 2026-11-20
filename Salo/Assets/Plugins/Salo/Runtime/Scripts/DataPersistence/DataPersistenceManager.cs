@@ -67,8 +67,8 @@ namespace Salo.Infrastructure
             {
                 if (runtimeData is IPersistable persistable)
                 {
-                    PersistenceHelper.CallConcreteResetData(persistable);
-                    PersistenceHelper.CallConcreteSave(persistable);
+                    persistable.ResetData();
+                    persistable.Save();
                 }
             }
 
