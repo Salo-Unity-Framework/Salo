@@ -16,7 +16,8 @@ namespace Salo.Infrastructure
 
         protected virtual void OnDisable()
         {
-            if (Application.isPlaying)
+            // The holder can be destroyed first when the app quits or Play mode exits
+            if (InfrastructureSOHolder.HasInstance)
             {
                 InfrastructureSOHolder.Instance.BootstrapRuntimeData.BootstrapResourceLoaders.Remove(this);
             }

@@ -13,20 +13,28 @@ namespace Salo.Infrastructure
     {
         protected virtual void OnEnable()
         {
-            var sceneLoadRuntimeData = InfrastructureSOHolder.Instance.SceneLoadRuntimeData;
-
-            // Assign self so SceneLoadManager can call FadeOut
-            if (null != sceneLoadRuntimeData.CurrentSceneFader)
+            if (!InfrastructureSOHolder.HasInstance)
             {
-                Debug.LogWarning("sceneLoadRuntimeData.CurrentSceneFader was not null. Replacing fader");
+                Debug.LogError($"Can't register scene fader {name}: InfrastructureSOHolder isn't loaded. Was the scene played without bootstrapping?");
             }
+            else
+            {
+                var sceneLoadRuntimeData = InfrastructureSOHolder.Instance.SceneLoadRuntimeData;
 
-            sceneLoadRuntimeData.CurrentSceneFader = this;
+                // Assign self so SceneLoadManager can call FadeOut
+                if (null != sceneLoadRuntimeData.CurrentSceneFader)
+                {
+                    Debug.LogWarning("sceneLoadRuntimeData.CurrentSceneFader was not null. Replacing fader");
+                }
+
+                sceneLoadRuntimeData.CurrentSceneFader = this;
+            }
         }
 
         protected virtual void OnDisable()
         {
-            if (Application.isPlaying)
+            // The holder can be destroyed first when the app quits or Play mode exits
+            if (InfrastructureSOHolder.HasInstance)
             {
                 InfrastructureSOHolder.Instance.SceneLoadRuntimeData.CurrentSceneFader = null;
             }
