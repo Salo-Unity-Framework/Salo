@@ -14,8 +14,7 @@ public static class ExecutionOrderSmokeTest
     // The orders that have awoken so far, in the order they did
     private static readonly List<int> awokenOrders = new();
 
-    // Every lower order should have awoken already, and no higher one.
-    // Not using Instance for this since it logs a warning when null
+    // Every lower order should have awoken already, and no higher one
     public static void HandleAwake(int order)
     {
         var expectedOrders = testedOrders.Where(testedOrder => testedOrder < order);

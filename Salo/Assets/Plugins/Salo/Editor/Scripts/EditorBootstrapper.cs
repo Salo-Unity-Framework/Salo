@@ -51,14 +51,15 @@ namespace Salo.Infrastructure.EditorExtensions
                 return;
             }
 
-            // Save changes to open scenes
+            // Save the open scenes. Play loads the open scene from disk
+            // through Addressables, which would miss unsaved changes
             EditorSceneManager.SaveOpenScenes();
 
             var sceneLoadConfig = SOLoaderEditor.GetUniqueAsset<SceneLoadConfigSO>();
             var sceneLoadRuntimeData = SOLoaderEditor.GetUniqueAsset<SceneLoadRuntimeDataSO>();
 
-            // Save all the open scenes. We need to know if ZeroScene or BootstrapScene was
-            // open to direct scene load flow. Also, to load the open scenes if needed.
+            // Record the open scene paths. We need to know if ZeroScene or BootstrapScene was
+            // open to direct scene load flow. Also, to load the open scene if needed.
             // Save to SO so the info persists through to processEnteringPlayMode.
             var openSceneCount = SceneManager.sceneCount;
             sceneLoadRuntimeData.OpenScenePaths = new string[openSceneCount];
@@ -73,10 +74,7 @@ namespace Salo.Infrastructure.EditorExtensions
             var openSceneType = getOpenSceneType(sceneLoadConfig, sceneLoadRuntimeData.OpenScenePaths);
             SessionState.SetString(SceneLoadRuntimeDataSO.OPEN_SCENE_TYPE_KEY, openSceneType.ToString());
 
-            // If the active scene is the zero scene, there is nothing to change.
-            // ZeroScene should run normally and will load BootstrapScene.
-            // Note that this is run on InitializeOnLoadMethod and will
-            // take effect on the next Editor Play only.
+            // If ZeroScene is open, there is nothing to change. ZeroScene runs normally and loads BootstrapScene
             switch (openSceneType)
             {
                 case OpenSceneType.ZeroScene:

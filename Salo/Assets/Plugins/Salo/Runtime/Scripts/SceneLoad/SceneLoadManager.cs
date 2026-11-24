@@ -2,7 +2,6 @@ using Cysharp.Threading.Tasks;
 using System;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
-using UnityEngine.Assertions;
 using UnityEngine.ResourceManagement.AsyncOperations;
 using UnityEngine.ResourceManagement.ResourceProviders;
 using UnityEngine.SceneManagement;
@@ -104,9 +103,17 @@ namespace Salo.Infrastructure
 
         private void handleReloadRequested()
         {
-            var sceneLoadRuntimeData = InfrastructureSOHolder.Instance.SceneLoadRuntimeData;
-            Assert.IsNotNull(sceneLoadRuntimeData.LoadedSceneReference);
-            SceneLoadEvents.MajorSceneLoadRequested(sceneLoadRuntimeData.LoadedSceneReference);
+            var sceneReference = InfrastructureSOHolder.Instance.SceneLoadRuntimeData.LoadedSceneReference;
+
+            // In a build, or a fresh Editor session, the field is read from the asset as an unassigned
+            // SceneReference, which isn't null. Hence the RuntimeKeyIsValid check
+            if (null == sceneReference || !sceneReference.RuntimeKeyIsValid())
+            {
+                Debug.LogError("Attempted to reload with no valid Major scene loaded");
+                return;
+            }
+
+            SceneLoadEvents.MajorSceneLoadRequested(sceneReference);
         }
 
         private void handleTitleSceneLoadRequested()
@@ -115,7 +122,7 @@ namespace Salo.Infrastructure
             SceneLoadEvents.MajorSceneLoadRequested(sceneReference);
         }
 
-        public async UniTask unloadCurrentSceneAndResources()
+        private async UniTask unloadCurrentSceneAndResources()
         {
             await SceneResourceManager.Instance.Unload();
 

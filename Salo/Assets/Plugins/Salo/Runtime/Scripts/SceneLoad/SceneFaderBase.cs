@@ -5,7 +5,7 @@ namespace Salo.Infrastructure
 {
     /// <summary>
     /// This base class registers itself to SceneLoadRuntimeData for its FadeOut method to be called
-    /// when SceneLoadManager attempts to unload a major scene. Subclasses should implement the 
+    /// when SceneLoadManager attempts to load a major scene. Subclasses should implement the
     /// actual scene-specific or project-specific fades. Note that fading in is not included
     /// in the base class since it does not affect the scene loading/unloading flow.
     /// </summary>
@@ -33,8 +33,8 @@ namespace Salo.Infrastructure
         }
 
         /// <summary>
-        /// Should be implemented as an async method. SceneLoadManager
-        /// awaits this before unloading the scene
+        /// Should be implemented as an async method. SceneLoadManager awaits
+        /// this at the start of every major scene load, even the first.
         /// </summary>
         public abstract UniTask FadeOut();
     }
