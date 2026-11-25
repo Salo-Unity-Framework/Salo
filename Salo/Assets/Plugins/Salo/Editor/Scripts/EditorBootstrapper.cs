@@ -68,7 +68,7 @@ namespace Salo.Infrastructure.EditorExtensions
                 sceneLoadRuntimeData.OpenScenePaths[i] = SceneManager.GetSceneAt(i).path;
             }
 
-            SceneHierarchyPerserver.SaveHierarchyState(); // saves to sceneLoadRuntimeData
+            SceneHierarchyPreserver.SaveHierarchyState(); // saves to sceneLoadRuntimeData
 
             // Save to SessionState so the info persists through to processEnteringPlayMode
             var openSceneType = getOpenSceneType(sceneLoadConfig, sceneLoadRuntimeData.OpenScenePaths);
@@ -121,7 +121,7 @@ namespace Salo.Infrastructure.EditorExtensions
             // of either FirstScene (FirstSceneLoader) or the Editor open scenes (EditorBootstrapper).
 
             SceneLoadEvents.OnMajorSceneLoaded -= handleMajorSceneLoaded;
-            SceneHierarchyPerserver.RestoreHierarchyState();
+            SceneHierarchyPreserver.RestoreHierarchyState();
         }
 
         private static void handleFirstSceneLoadRequested()

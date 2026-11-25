@@ -10,11 +10,11 @@ using UnityEngine.SceneManagement;
 namespace Salo.Infrastructure.EditorExtensions
 {
     /// <summary>
-    /// This class is used by EditorBootstrapper to save and restore the scene objects' expnaded and selected states
+    /// This class is used by EditorBootstrapper to save and restore the scene objects' expanded and selected states
     /// Object paths are saved instead of EntityIds since scenes will be reloaded as part of bootstrapping. Paths
     /// are saved with index numbers to differentiate them from siblings with the same name.
     /// </summary>
-    public static class SceneHierarchyPerserver
+    public static class SceneHierarchyPreserver
     {
         // Get the View of first open Hierarchy window, or null if none is open or Legacy Hierarchy is enabled.
         // Hierarchy windows were changed in Unity 6.6. This works for 6.6+ only. NOTE: No caching.
@@ -142,8 +142,9 @@ namespace Salo.Infrastructure.EditorExtensions
                 // Assign index to same name objects so they can be identified correctly
                 var index = getSiblingIndex(currentTransform, currentTransform.parent);
 
-                // Eg: Cube, Cube[1], Cube[2]
-                pathParts.Insert(0, index > 0 ? $"{currentTransform.name}[{index}]" : currentTransform.name);
+                // Always add the index, so a name that ends in brackets
+                // isn't read as one. Eg: Cube[0], Cube[1], Item[a][0]
+                pathParts.Insert(0, $"{currentTransform.name}[{index}]");
 
                 // Continue up till scene root object
                 currentTransform = currentTransform.parent;
@@ -197,8 +198,8 @@ namespace Salo.Infrastructure.EditorExtensions
             // Start with the root object and then traverse down its children as long as there are path parts
             var gameObject = findChildFromNameWithIndex(scene.GetRootGameObjects(), pathParts[1]);
 
-            // Continue from the third path part (i = 2)
-            for (int i = 2; i < pathParts.Length; i++)
+            // Continue from the third path part (i = 2) until a part has no matching object
+            for (int i = 2; i < pathParts.Length && null != gameObject; i++)
             {
                 gameObject = findChildFromNameFromIndex(gameObject.transform, pathParts[i]);
             }
@@ -225,33 +226,24 @@ namespace Salo.Infrastructure.EditorExtensions
             return view.Source.GetNodeFromEntityId(gameObject.GetEntityId());
         }
 
-        // Cube[1] -> (Cube, 1)
-        private static (string, int) parseNameWithIndex(string nameWithIndex)
+        // Cube[1] -> (Cube, 1). Returns false if the index is missing or invalid
+        private static bool tryParseNameWithIndex(string nameWithIndex, out string name, out int index)
         {
-            string name;
-            int index;
+            name = null;
+            index = 0;
 
+            // The index is in the last brackets, since a name can end in brackets too. Eg: Item[a][0]
             int bracketIndex = nameWithIndex.LastIndexOf('[');
-            if (bracketIndex != -1 && nameWithIndex.EndsWith("]"))
-            {
-                // Eg: Cube[1]
-                name = nameWithIndex.Substring(0, bracketIndex);
-                if (!int.TryParse(nameWithIndex.Substring(bracketIndex + 1, nameWithIndex.Length - bracketIndex - 2), out index))
-                    throw new ArgumentException($"Invalid nameWIthIdnex: {nameWithIndex}");
-            }
-            else
-            {
-                // First siblings don't have index. Eg: Cube
-                name = nameWithIndex;
-                index = 0;
-            }
+            if (bracketIndex == -1 || !nameWithIndex.EndsWith("]")) return false;
 
-            return (name, index);
+            name = nameWithIndex.Substring(0, bracketIndex);
+            var indexText = nameWithIndex.Substring(bracketIndex + 1, nameWithIndex.Length - bracketIndex - 2);
+            return int.TryParse(indexText, out index);
         }
 
         private static GameObject findChildFromNameWithIndex(IEnumerable<GameObject> gameObjects, string nameWithIndex)
         {
-            var (name, index) = parseNameWithIndex(nameWithIndex);
+            if (!tryParseNameWithIndex(nameWithIndex, out var name, out var index)) return null;
 
             int currentIndex = 0;
             foreach (GameObject gameObject in gameObjects)
@@ -261,12 +253,12 @@ namespace Salo.Infrastructure.EditorExtensions
                 currentIndex++; // Object with same name found but index not reached yet. Increment.
             }
 
-            throw new ArgumentException($"Object not found for nameWithIndex: {nameWithIndex}");
+            return null; // No match. Eg: game code renamed, destroyed or moved the object
         }
 
         private static GameObject findChildFromNameFromIndex(Transform parent, string nameWithIndex)
         {
-            var (name, index) = parseNameWithIndex(nameWithIndex);
+            if (!tryParseNameWithIndex(nameWithIndex, out var name, out var index)) return null;
 
             int currentIndex = 0;
             foreach (Transform childTransform in parent)
@@ -276,7 +268,7 @@ namespace Salo.Infrastructure.EditorExtensions
                 currentIndex++; // Object with same name found but index not reached yet. Increment.
             }
 
-            throw new ArgumentException($"Object not found for nameWithIndex: {nameWithIndex}");
+            return null; // No match. Eg: game code renamed, destroyed or moved the object
         }
     }
 }
