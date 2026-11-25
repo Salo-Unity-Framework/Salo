@@ -8,10 +8,13 @@ public class PersistenceTest : MonoBehaviour
     [SerializeField] private TestPersistedRuntimeDataSO runtimeDataSO;
     [SerializeField] private TestPersistedConfigSO configSO;
 
-    public bool debugSaveTrigger = false;
-    public bool debugLogTrigger = false;
-    public bool debugResetTrigger = false;
-    public bool debugResetAllTrigger = false;
+#if UNITY_EDITOR
+    // Tick one in the inspector during Play to run its action once
+    [Header("Debug")]
+    [SerializeField] private bool debugSaveTrigger = false;
+    [SerializeField] private bool debugLogTrigger = false;
+    [SerializeField] private bool debugResetTrigger = false;
+    [SerializeField] private bool debugResetAllTrigger = false;
 
     private void Update()
     {
@@ -55,4 +58,5 @@ public class PersistenceTest : MonoBehaviour
             DataPersistenceEvents.ResetAllAndSaveRequested();
         }
     }
+#endif
 }
