@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 
 namespace Salo.Infrastructure
@@ -13,9 +14,18 @@ namespace Salo.Infrastructure
     {
         [SerializeField] private SceneReference bootstrapScene;
 
-        private void Start()
+        private IEnumerator Start()
         {
+#if UNITY_EDITOR
+            // Unity 6.6's Hierarchy window logs 'manager != NULL' errors if
+            // BootstrapScene is still loading when the window restores its
+            // view state. Builds have no Hierarchy, so they skip the wait
+            yield return null;
+#endif
             bootstrapScene.LoadSceneAsync();
+
+            // Builds skip the yield above and need one to compile
+            yield break;
         }
     }
 }
