@@ -5,14 +5,10 @@ using UnityEngine;
 
 public class TestSceneResourceLoader : SceneResourceLoaderBase
 {
-    private float currentBatchStartTime;
-    private const float BATCH_SECONDS = 0.040f; // 1s / 25 for 25fps minimum
-
     private Stopwatch stopwatch; // Debug variable
 
     public async override UniTask Load()
     {
-        currentBatchStartTime = Time.realtimeSinceStartup;
         stopwatch = Stopwatch.StartNew();
 
         // Loading method A: For multiple small objects, spread the loading across multiple frames
@@ -27,12 +23,8 @@ public class TestSceneResourceLoader : SceneResourceLoaderBase
                 // Simulate heavy synchronous task
             }
 
-            // Continue in the next frame if the time threshold was crossed
-            if (Time.realtimeSinceStartup - currentBatchStartTime >= BATCH_SECONDS)
-            {
-                await UniTask.Yield();
-                currentBatchStartTime = Time.realtimeSinceStartup;
-            }
+            // Continue in the next frame if this frame's budget is used up
+            await FrameLoadBudgeter.YieldIfSpent();
         }
 
         // Loading method B: For heavier objects, run the whole thing on a separate thread

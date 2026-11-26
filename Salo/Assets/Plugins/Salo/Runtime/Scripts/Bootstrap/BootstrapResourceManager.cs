@@ -18,6 +18,10 @@ namespace Salo.Infrastructure
             {
                 if (null == loaders[i]) continue; // Avoid invalid tasks
 
+                // Start the loader in the next frame if earlier
+                // loaders have used up this frame's budget
+                await FrameLoadBudgeter.YieldIfSpent();
+
                 // Wait for each loader to complete before moving to the next one.
                 // This allows loaders to batch loading across multiple frames.
                 await loaders[i].Load();

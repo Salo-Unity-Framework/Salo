@@ -7,10 +7,12 @@ using UnityEditor;
 namespace Salo.Infrastructure
 {
     /// <summary>
-    /// Base class for Runtime Data SOs. Subclass SOs hold data that game logic changes
-    /// during runtime. When Editor Play ends, every field is reset to its type's
-    /// default, so values set during Play don't carry over. To persist fields
-    /// across sessions, implement IPersistable and mark them [Persisted].
+    /// Base class for Runtime Data SOs. Subclass SOs hold data that game logic changes during
+    /// runtime. When Editor Play ends, every field is reset to its type's default, so values
+    /// set during Play don't carry over. To persist fields across sessions, implement
+    /// IPersistable and mark them [Persisted]. Fields are only temporary holders, so
+    /// set one before reading it. Don't rely on an initializer or Inspector value:
+    /// put initial values in a Config SO.
     /// </summary>
     public abstract class RuntimeDataSOBase : ScriptableObject
     {
