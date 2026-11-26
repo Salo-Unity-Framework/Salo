@@ -4,8 +4,9 @@ using UnityEngine;
 namespace Salo.Infrastructure
 {
     /// <summary>
-    /// Base class for Scene resource loaders. Note that base classes in a loaded scene
-    /// will add themselves to SceneLoadRuntimeData even if the component is disabled.
+    /// Base class for Scene resource loaders. A loader registers itself with
+    /// SceneLoadRuntimeData in OnEnable and unregisters in OnDisable, so a
+    /// loader that's disabled when its scene loads or unloads isn't run.
     /// </summary>
     public abstract class SceneResourceLoaderBase : MonoBehaviour
     {

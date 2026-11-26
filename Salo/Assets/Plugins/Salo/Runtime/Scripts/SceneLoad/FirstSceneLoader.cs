@@ -43,7 +43,7 @@ namespace Salo.Infrastructure
             }
             else
             {
-                // Else EditorBootatrapper will take over on OpenSceneType of 'Others'. Ignore this event
+                // Else EditorBootstrapper will take over on OpenSceneType of 'Others'. Ignore this event
                 // The 'return' should be run on the first FirstSceneLoad request only.
                 var openSceneType = System.Enum.Parse<OpenSceneType>(openSceneTypeString);
                 if (isFirstRequest && (openSceneType == OpenSceneType.Others)) return;

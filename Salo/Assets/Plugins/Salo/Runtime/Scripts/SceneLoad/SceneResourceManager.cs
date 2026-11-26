@@ -14,7 +14,7 @@ namespace Salo.Infrastructure
         // Run the load method on registered loaders. Called by SceneLoadManager
         public async UniTask Load()
         {
-            // Note: Loaders register themselves to the SceneLoadRuntimeData asset's ResourceLoaders on OnEnable
+            // Note: Loaders register themselves to the SceneLoadRuntimeData asset's SceneResourceLoaders in OnEnable
 
             var loaders = InfrastructureSOHolder.Instance.SceneLoadRuntimeData.SceneResourceLoaders;
             int actualLoaderCount = 0;
@@ -50,7 +50,7 @@ namespace Salo.Infrastructure
 
             await UniTask.WhenAll(tasks);
 
-            // NOTE: Loaders will unregister themselves on their OnDestroy when their scene unloads
+            // NOTE: Loaders unregister themselves in OnDisable when their scene unloads
 
             Debug.Log($"Scene resource unloading complete. Processed {tasks.Length}/{loaders.Count} loaders");
         }

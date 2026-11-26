@@ -4,8 +4,9 @@ using UnityEngine;
 namespace Salo.Infrastructure
 {
     /// <summary>
-    /// Base class for Bootstrap resource loaders. Note that base classes in BootstrapScene
-    /// will add themselves to BootstrapRuntimeData even if the component is disabled.
+    /// Base class for Bootstrap resource loaders. A loader registers itself with
+    /// BootstrapRuntimeData in OnEnable and unregisters in OnDisable, so
+    /// a loader that's disabled during the bootstrap won't be run.
     /// </summary>
     public abstract class BootstrapResourceLoaderBase : MonoBehaviour
     {

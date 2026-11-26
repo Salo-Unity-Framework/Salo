@@ -14,7 +14,7 @@ namespace Salo.Infrastructure
         // Get a JSON string of only the [Persisted] fields
         public static string GetPersistedJson(IPersistable persistable)
         {
-            // Convert all to JSON to leverage Unity's JSON coversion
+            // Convert all to JSON to leverage Unity's JSON conversion
             var fullJson = JsonUtility.ToJson(persistable);
 
             // Parse into SimpleJSON's JSONObject so it can be operated on

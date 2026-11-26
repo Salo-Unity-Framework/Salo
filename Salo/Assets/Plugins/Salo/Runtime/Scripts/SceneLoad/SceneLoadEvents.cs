@@ -53,7 +53,7 @@ namespace Salo.Infrastructure
         public static void FadeOutStarted()
             => OnFadeOutStarted?.Invoke();
 
-        // <summary>
+        /// <summary>
         /// Invoked by SceneLoadManager when starting a scene
         /// load. OnSceneReady will be invoked on completion
         /// </summary>

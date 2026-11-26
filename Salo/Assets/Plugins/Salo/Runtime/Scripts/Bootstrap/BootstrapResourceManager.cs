@@ -4,9 +4,10 @@ using UnityEngine;
 namespace Salo.Infrastructure
 {
     /// <summary>
-    /// This bootstrapped system loads and unloads bootstrapped resources. The load method is run by
-    /// AppBootstrap during the bootstrap process. Loaders in BootstrapSCene will register
-    /// themselves during BootstrapScene load to be used by this class.
+    /// This bootstrapped system loads bootstrapped resources. AppBootstrap runs
+    /// its Load method during the bootstrap. BootstrapScene's loaders register
+    /// themselves in OnEnable, as the scene loads, for this class to use.
+    /// </summary>
     public class BootstrapResourceManager : StaticInstanceOf<BootstrapResourceManager>
     {
         public async UniTask Load()

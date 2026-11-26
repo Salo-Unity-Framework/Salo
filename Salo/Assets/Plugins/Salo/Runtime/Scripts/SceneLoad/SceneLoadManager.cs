@@ -129,7 +129,7 @@ namespace Salo.Infrastructure
             if (!loadedMajorSceneInstance.Scene.IsValid())
             {
                 // loadedMajorSceneInstance is not assigned until the SceneLoadManager loads
-                // the first Majopr scene. It will be invalid on the first Major scene load.
+                // the first Major scene. It will be invalid on the first Major scene load.
                 //Debug.LogError("Attempted to unload invalid Scene");
                 return;
             }
