@@ -15,10 +15,6 @@ namespace Salo.Infrastructure
         [Tooltip("RuntimeDataSOBase subclass assets that need to be persisted. Members must be manually added here.")]
         [SerializeField] private RuntimeDataSOBase[] persistedRuntimeDatas;
         public RuntimeDataSOBase[] PersistedRuntimeDatas => persistedRuntimeDatas;
-
-        [Tooltip("ConfigSOBase subclass assets that need to be persisted. Members must be manually added here.")]
-        [SerializeField] private ConfigSOBase[] persistedConfigs;
-        public ConfigSOBase[] PersistedConfigs => persistedConfigs;
     }
 }
 

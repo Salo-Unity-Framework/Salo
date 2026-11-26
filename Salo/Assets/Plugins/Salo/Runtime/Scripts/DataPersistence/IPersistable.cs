@@ -4,8 +4,8 @@ using UnityEngine;
 namespace Salo.Infrastructure
 {
     /// <summary>
-    /// This is meant to be implemented by RuntimeDataSOBase (and rarely ConfigSOBase - and other types too)
-    /// subclasses that have [Persisted] fields. Being an interface, it doesn't affect inheritance.
+    /// This is meant to be implemented by RuntimeDataSOBase subclasses (and other types too)
+    /// that have [Persisted] fields. Being an interface, it doesn't affect inheritance.
     ///
     /// Save, Load and ResetData are default interface methods, so a call through an IPersistable
     /// reference (as the framework makes) reaches a class's own version. A class "overrides"
@@ -47,8 +47,8 @@ namespace Salo.Infrastructure
         }
 
         /// <summary>
-        /// Load is called on IPersistables assigned (manually) to DataPersistenceConfig's PersistedConfigs
-        /// and PersistedRuntimeDatas by PersistedDataLoader as part of the bootstrap flow.
+        /// Load is called on IPersistables assigned (manually) to DataPersistenceConfig's
+        /// PersistedRuntimeDatas by PersistedDataLoader as part of the bootstrap flow.
         /// </summary>
         public static async UniTask Load(this IPersistable persistable)
         {

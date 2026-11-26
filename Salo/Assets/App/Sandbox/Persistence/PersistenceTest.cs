@@ -6,7 +6,6 @@ using UnityEngine;
 public class PersistenceTest : MonoBehaviour
 {
     [SerializeField] private TestPersistedRuntimeDataSO runtimeDataSO;
-    [SerializeField] private TestPersistedConfigSO configSO;
 
 #if UNITY_EDITOR
     // Tick one in the inspector during Play to run its action once
@@ -18,7 +17,6 @@ public class PersistenceTest : MonoBehaviour
 
     private void Update()
     {
-        // Test calling save on a Config SO
         if (debugSaveTrigger)
         {
             debugSaveTrigger = false;
@@ -29,11 +27,6 @@ public class PersistenceTest : MonoBehaviour
             runtimeDataSO.PersistedDateTime = DateTime.Now; // this non-Serializable data will be saved to a string field
             runtimeDataSO.PersistedRuntimeFloats = new List<float> { 1.2f, 5f, -3245.1123f };
             runtimeDataSO.Save();
-
-            // Call the explicit method to change a config value at runtime. This method of setting private
-            // fields should be used sparingly since it goes against the architecture design.
-            configSO.SetEditableConfigInt(30);
-            configSO.Save();
         }
 
         if (debugLogTrigger)

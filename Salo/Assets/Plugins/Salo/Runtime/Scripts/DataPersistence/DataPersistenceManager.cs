@@ -71,8 +71,6 @@ namespace Salo.Infrastructure
                     persistable.Save();
                 }
             }
-
-            // NOTE: ConfigSOs are never reset. Their values are design-time values that game logic doesn't change.
         }
 
         // Cannot get and store persistor on Awake since this is a StaticInstanceOf too. Which mean it shares

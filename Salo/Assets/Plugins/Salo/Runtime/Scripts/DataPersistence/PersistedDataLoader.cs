@@ -16,13 +16,6 @@ namespace Salo.Infrastructure
             {
                 await tryLoad(runtimeData);
             }
-
-            // Get the list of persisted configs and load the ones that are actually IPersistables
-            var configs = InfrastructureSOHolder.Instance.DataPersistenceConfig.PersistedConfigs;
-            foreach (var config in configs)
-            {
-                await tryLoad(config);
-            }
         }
 
         // A failed load is reported instead of thrown. Otherwise one SO's bad saved data would
