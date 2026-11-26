@@ -6,12 +6,12 @@ public class SmokeTestAppBootstrap : AppBootstrap
 {
     [SerializeField] private SmokeTestRuntimeDataSO smokeTestRuntimeData;
 
-    protected override async UniTask bootstrap()
+    protected override async UniTask bootstrapAsync()
     {
-        // Not calling base.bootstrap() since we want to insert logic between
-        // resource loading and the request for first scene load.
+        // Not calling base.bootstrapAsync() since we want to insert logic
+        // between resource loading and the request for first scene load.
 
-        await BootstrapResourceManager.Instance.Load();
+        await BootstrapResourceManager.Instance.LoadAsync();
 
         // Check if bootstrap resource loaded
         if (null == smokeTestRuntimeData.BootstrapLoadedObject)

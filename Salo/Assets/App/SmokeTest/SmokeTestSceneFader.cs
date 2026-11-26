@@ -40,17 +40,17 @@ public class SmokeTestSceneFader : SceneFaderBase
         SceneLoadEvents.OnSceneReady -= handleSceneReady;
     }
 
-    public override UniTask FadeOut()
+    public override UniTask FadeOutAsync()
     {
-        return fadeTo(1f);
+        return fadeToAsync(1f);
     }
 
     private void handleSceneReady()
     {
-        fadeTo(0f).Forget();
+        fadeToAsync(0f).Forget();
     }
 
-    private async UniTask fadeTo(float targetAlpha)
+    private async UniTask fadeToAsync(float targetAlpha)
     {
         int fadeId = ++currentFadeId;
 

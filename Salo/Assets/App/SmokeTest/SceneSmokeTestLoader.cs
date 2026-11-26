@@ -11,7 +11,7 @@ public class SceneSmokeTestLoader : SceneResourceLoaderBase
 
     private AsyncOperationHandle loadedHandle;
 
-    public override async UniTask Load()
+    public override async UniTask LoadAsync()
     {
         var handle = prefabReference.LoadAssetAsync();
 
@@ -24,7 +24,7 @@ public class SceneSmokeTestLoader : SceneResourceLoaderBase
             return;
         }
 
-        // Should be released in Unload
+        // Should be released in UnloadAsync
         loadedHandle = handle;
         smokeTestRuntimeData.SceneLoadedObject = handle.Result;
         SmokeTestLogger.LogPassed($"SmokeTestScene prefab loaded: {handle.Result.name}");
@@ -32,7 +32,7 @@ public class SceneSmokeTestLoader : SceneResourceLoaderBase
         BootstrapSmokeTest.SceneLoadedObject = handle.Result; // to check unload in next scene
     }
 
-    public override UniTask Unload()
+    public override UniTask UnloadAsync()
     {
         smokeTestRuntimeData.SceneLoadedObject = null;
 

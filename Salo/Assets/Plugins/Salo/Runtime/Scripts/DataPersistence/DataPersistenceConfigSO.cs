@@ -9,7 +9,7 @@ namespace Salo.Infrastructure
         [SerializeField] private DataPersistorSOBase dataPersistor;
         public DataPersistorSOBase DataPersistor => dataPersistor;
 
-        // PersistedDataLoader will call Load on members implementing IPersistable to
+        // PersistedDataLoader will call LoadAsync on members implementing IPersistable to
         // load [Persisted] fields. NOTE: Need to check if members are IPersistable
 
         [Tooltip("RuntimeDataSOBase subclass assets that need to be persisted. Members must be manually added here.")]

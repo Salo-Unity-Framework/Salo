@@ -15,7 +15,7 @@ public class TestPersistedRuntimeDataSO : RuntimeDataSOBase, IPersistable
     [Persisted] public int PersistedRuntimeInt;
 
     // Non-Serializable type data with Serializable backing field.
-    // Handle in "overridden" Save, Load, and ResetData.
+    // Handle in "overridden" Save, LoadAsync, and ResetData.
     public DateTime PersistedDateTime;
     [Persisted, InspectorReadOnly, SerializeField] private string persistedDateTimeString;
 
@@ -32,10 +32,10 @@ public class TestPersistedRuntimeDataSO : RuntimeDataSOBase, IPersistable
         PersistableExtensions.Save(this); // like base.Save() but for interface defaults
     }
 
-    public async UniTask Load()
+    public async UniTask LoadAsync()
     {
         // Load data and then convert and assign back the non-Serializable value
-        await PersistableExtensions.Load(this); // like base.Load() but for interface defaults
+        await PersistableExtensions.LoadAsync(this); // like base.LoadAsync() but for interface defaults
 
         // Using DateTimeStyles.RoundtripKind since we did PersistedDateTime.ToString("o"); 
         if (!DateTime.TryParse(persistedDateTimeString, null, DateTimeStyles.RoundtripKind, out PersistedDateTime))

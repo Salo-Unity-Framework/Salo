@@ -4,9 +4,9 @@ using UnityEngine;
 namespace Salo.Infrastructure
 {
     /// <summary>
-    /// One loading budget per frame, shared by all resource loaders. Loaders
-    /// await YieldIfSpent between units of work, and the resource managers
-    /// await it before each loader. The budget is set on SceneLoadConfig
+    /// One loading budget per frame, shared by all resource loaders. Loaders await
+    /// YieldIfSpentAsync between units of work, and the resource managers await
+    /// it before each loader. The budget is set on SceneLoadConfig
     /// </summary>
     public static class FrameLoadBudgeter
     {
@@ -19,7 +19,7 @@ namespace Salo.Infrastructure
         /// this frame's budget, it continues in the next frame instead.
         /// To be used by loader subclasses.
         /// </summary>
-        public static async UniTask YieldIfSpent()
+        public static async UniTask YieldIfSpentAsync()
         {
             var budgetSeconds = InfrastructureSOHolder.Instance.SceneLoadConfig.FrameLoadBudgetSeconds;
 

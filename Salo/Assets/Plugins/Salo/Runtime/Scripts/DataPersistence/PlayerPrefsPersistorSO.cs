@@ -27,7 +27,7 @@ namespace Salo.Infrastructure
 
         // Note: Not making this an async method since PlayerPrefs.GetString is fast,
         // and also can only be called from the main thread.
-        public override UniTask<(bool isSuccess, string value)> TryReadString(string key)
+        public override UniTask<(bool isSuccess, string value)> TryReadStringAsync(string key)
         {
             if (!PlayerPrefs.HasKey(key))
             {

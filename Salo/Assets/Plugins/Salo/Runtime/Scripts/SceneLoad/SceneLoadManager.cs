@@ -45,10 +45,10 @@ namespace Salo.Infrastructure
                 return;
             }
 
-            loadMajorSceneAndResources(sceneReference).Forget();
+            loadMajorSceneAndResourcesAsync(sceneReference).Forget();
         }
 
-        private async UniTaskVoid loadMajorSceneAndResources(SceneReference sceneReference)
+        private async UniTaskVoid loadMajorSceneAndResourcesAsync(SceneReference sceneReference)
         {
             isLoadingMajorScene = true;
             var isSuccess = false;
@@ -60,20 +60,20 @@ namespace Salo.Infrastructure
                 if (null != sceneLoadRuntimeData.CurrentSceneFader)
                 {
                     SceneLoadEvents.FadeOutStarted();
-                    await sceneLoadRuntimeData.CurrentSceneFader.FadeOut();
+                    await sceneLoadRuntimeData.CurrentSceneFader.FadeOutAsync();
                 }
 
                 SceneLoadEvents.SceneLoadStarted();
 
                 // Unload current major scene and its resources if any
-                await unloadCurrentSceneAndResources();
+                await unloadCurrentSceneAndResourcesAsync();
 
-                isSuccess = await loadMajorScene(sceneReference);
+                isSuccess = await loadMajorSceneAsync(sceneReference);
 
                 if (isSuccess)
                 {
                     SceneLoadEvents.MajorSceneLoaded();
-                    await SceneResourceManager.Instance.Load();
+                    await SceneResourceManager.Instance.LoadAsync();
                 }
             }
             catch (Exception exception)
@@ -122,9 +122,9 @@ namespace Salo.Infrastructure
             SceneLoadEvents.MajorSceneLoadRequested(sceneReference);
         }
 
-        private async UniTask unloadCurrentSceneAndResources()
+        private async UniTask unloadCurrentSceneAndResourcesAsync()
         {
-            await SceneResourceManager.Instance.Unload();
+            await SceneResourceManager.Instance.UnloadAsync();
 
             if (!loadedMajorSceneInstance.Scene.IsValid())
             {
@@ -150,7 +150,7 @@ namespace Salo.Infrastructure
             Addressables.Release(handle);
         }
 
-        private async UniTask<bool> loadMajorScene(SceneReference sceneReference)
+        private async UniTask<bool> loadMajorSceneAsync(SceneReference sceneReference)
         {
             // Load the scene without activating to avoid calls to Start
             // before the scene is set as the active scene.

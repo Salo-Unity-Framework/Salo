@@ -9,7 +9,7 @@ public class TestBootstrapResourceLoader : BootstrapResourceLoaderBase
 
     private Stopwatch stopwatch; // Debug variable
 
-    public async override UniTask Load()
+    public async override UniTask LoadAsync()
     {
         stopwatch = Stopwatch.StartNew();
 
@@ -26,7 +26,7 @@ public class TestBootstrapResourceLoader : BootstrapResourceLoaderBase
             }
 
             // Continue in the next frame if this frame's budget is used up
-            await FrameLoadBudgeter.YieldIfSpent();
+            await FrameLoadBudgeter.YieldIfSpentAsync();
         }
 
         // Loading method B: For heavier objects, run the whole thing on a separate thread

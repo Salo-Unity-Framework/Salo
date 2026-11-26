@@ -7,24 +7,24 @@ namespace Salo.Infrastructure
     /// <summary>
     /// This exists on the AppBootstrap prefab. This script takes over the app flow during bootstrapping.
     /// It starts from its Start method and ends when it calls FirstSceneLoadRequested, or
-    /// BootstrapFailed if bootstrap() throws. Framework users may subclass this to
-    /// override bootstrap() to implement their own bootstrap logic.
+    /// BootstrapFailed if bootstrapAsync() throws. Framework users may subclass this to
+    /// override bootstrapAsync() to implement their own bootstrap logic.
     /// </summary>
     public class AppBootstrap : MonoBehaviour
     {
         // This is the entry point of the bootstrap flow
         private void Start()
         {
-            runBootstrap().Forget();
+            runBootstrapAsync().Forget();
         }
 
-        // bootstrap() is awaited here rather than guarded inside it, so the
-        // catch also covers overrides that don't call base.bootstrap()
-        private async UniTaskVoid runBootstrap()
+        // bootstrapAsync() is awaited here, not guarded inside it, so the catch
+        // also covers overrides that don't call base.bootstrapAsync()
+        private async UniTaskVoid runBootstrapAsync()
         {
             try
             {
-                await bootstrap();
+                await bootstrapAsync();
             }
             catch (Exception exception)
             {
@@ -35,15 +35,15 @@ namespace Salo.Infrastructure
             }
         }
 
-        // Override this to add your own bootstrap logic. DOn't forget to call base.bootstrap();
-        protected virtual async UniTask bootstrap()
+        // Override this to add your own bootstrap logic. DOn't forget to call base.bootstrapAsync();
+        protected virtual async UniTask bootstrapAsync()
         {
             // Check entitlement etc
 
             // Play splash media
 
             // Load bootstrapped resources
-            await BootstrapResourceManager.Instance.Load();
+            await BootstrapResourceManager.Instance.LoadAsync();
 
             SceneLoadEvents.FirstSceneLoadRequested();
         }

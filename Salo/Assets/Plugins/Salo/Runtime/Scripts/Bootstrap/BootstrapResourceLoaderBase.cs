@@ -25,6 +25,6 @@ namespace Salo.Infrastructure
         }
 
         // Should be implemented as an async method
-        public abstract UniTask Load();
+        public abstract UniTask LoadAsync();
     }
 }

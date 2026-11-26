@@ -7,7 +7,7 @@ public class TestSceneResourceLoader : SceneResourceLoaderBase
 {
     private Stopwatch stopwatch; // Debug variable
 
-    public async override UniTask Load()
+    public async override UniTask LoadAsync()
     {
         stopwatch = Stopwatch.StartNew();
 
@@ -24,7 +24,7 @@ public class TestSceneResourceLoader : SceneResourceLoaderBase
             }
 
             // Continue in the next frame if this frame's budget is used up
-            await FrameLoadBudgeter.YieldIfSpent();
+            await FrameLoadBudgeter.YieldIfSpentAsync();
         }
 
         // Loading method B: For heavier objects, run the whole thing on a separate thread
@@ -47,7 +47,7 @@ public class TestSceneResourceLoader : SceneResourceLoaderBase
         UnityEngine.Debug.Log($"B end frame: {Time.frameCount}");
     }
 
-    public async override UniTask Unload()
+    public async override UniTask UnloadAsync()
     {
         await UniTask.Delay(1000);
         UnityEngine.Debug.Log("Test unloading completed");

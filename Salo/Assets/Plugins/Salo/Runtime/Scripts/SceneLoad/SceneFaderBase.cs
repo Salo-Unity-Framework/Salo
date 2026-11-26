@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Salo.Infrastructure
 {
     /// <summary>
-    /// This base class registers itself to SceneLoadRuntimeData for its FadeOut method to be called
+    /// This base class registers itself to SceneLoadRuntimeData for its FadeOutAsync method to be called
     /// when SceneLoadManager attempts to load a major scene. Subclasses should implement the
     /// actual scene-specific or project-specific fades. Note that fading in is not included
     /// in the base class since it does not affect the scene loading/unloading flow.
@@ -21,7 +21,7 @@ namespace Salo.Infrastructure
             {
                 var sceneLoadRuntimeData = InfrastructureSOHolder.Instance.SceneLoadRuntimeData;
 
-                // Assign self so SceneLoadManager can call FadeOut
+                // Assign self so SceneLoadManager can call FadeOutAsync
                 if (null != sceneLoadRuntimeData.CurrentSceneFader)
                 {
                     Debug.LogWarning("sceneLoadRuntimeData.CurrentSceneFader was not null. Replacing fader");
@@ -44,6 +44,6 @@ namespace Salo.Infrastructure
         /// Should be implemented as an async method. SceneLoadManager awaits
         /// this at the start of every major scene load, even the first.
         /// </summary>
-        public abstract UniTask FadeOut();
+        public abstract UniTask FadeOutAsync();
     }
 }

@@ -7,7 +7,7 @@ namespace Salo.Infrastructure
     /// <summary>
     /// This bootstrapped system is a tool to handles data persistence for individual
     /// IPersistable classes . It instantiates the correct persistor and uses it when
-    /// called to Save or Load by IPersistable classes. Note: Loading as part of the
+    /// called to Save or LoadAsync by IPersistable classes. Note: Loading as part of the
     /// app flow is done by the PersistedDataLoader loader asset during bootstrap.
     /// </summary>
     public class DataPersistenceManager : StaticInstanceOf<DataPersistenceManager>
@@ -37,7 +37,7 @@ namespace Salo.Infrastructure
             }
         }
 
-        public async UniTask<string> Load(IPersistable persistable)
+        public async UniTask<string> LoadAsync(IPersistable persistable)
         {
             var persistor = getPersistor();
 
@@ -49,7 +49,7 @@ namespace Salo.Infrastructure
             }
 
             // Get the json string
-            var (isSuccess, json) = await persistor.TryReadString(key);
+            var (isSuccess, json) = await persistor.TryReadStringAsync(key);
             if (!isSuccess)
             {
                 Debug.LogError($"Error reading persisted data with key: {key}");

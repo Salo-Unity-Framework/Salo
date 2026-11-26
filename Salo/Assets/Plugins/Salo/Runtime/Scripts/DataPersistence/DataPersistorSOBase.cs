@@ -26,7 +26,7 @@ namespace Salo.Infrastructure
         /// Read the string value with the given key into the "value" out parameter
         /// </summary>
         /// <returns>true if the read was successful</returns>
-        public abstract UniTask<(bool isSuccess, string value)> TryReadString(string key);
+        public abstract UniTask<(bool isSuccess, string value)> TryReadStringAsync(string key);
 
         /// <summary>
         /// Delete persisted data associated with the given key. Note that this

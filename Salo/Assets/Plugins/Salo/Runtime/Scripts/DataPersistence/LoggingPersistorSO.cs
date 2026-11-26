@@ -21,7 +21,7 @@ namespace Salo.Infrastructure
             return true;
         }
 
-        public override UniTask<(bool isSuccess, string value)> TryReadString(string key)
+        public override UniTask<(bool isSuccess, string value)> TryReadStringAsync(string key)
         {
             return UniTask.FromResult((false, (string)null));
         }

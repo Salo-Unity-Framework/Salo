@@ -6,7 +6,7 @@ namespace Salo.Infrastructure
 {
     public class PersistedDataLoader : BootstrapResourceLoaderBase
     {
-        public async override UniTask Load()
+        public async override UniTask LoadAsync()
         {
             Debug.Log("Loading persisted data");
 
@@ -14,19 +14,19 @@ namespace Salo.Infrastructure
             var runtimeDatas = InfrastructureSOHolder.Instance.DataPersistenceConfig.PersistedRuntimeDatas;
             foreach (var runtimeData in runtimeDatas)
             {
-                await tryLoad(runtimeData);
+                await tryLoadAsync(runtimeData);
             }
         }
 
         // A failed load is reported instead of thrown. Otherwise one SO's bad saved data would
         // stop the rest from loading, and fail the bootstrap on every launch from then on
-        private async UniTask tryLoad(ScriptableObject so)
+        private async UniTask tryLoadAsync(ScriptableObject so)
         {
             if (so is not IPersistable persistable) return;
 
             try
             {
-                await persistable.Load();
+                await persistable.LoadAsync();
             }
             catch (Exception exception)
             {

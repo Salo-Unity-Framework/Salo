@@ -9,7 +9,7 @@ public class BootstrapSmokeTestLoader : BootstrapResourceLoaderBase
     [SerializeField] private SmokeTestRuntimeDataSO smokeTestRuntimeData;
     [SerializeField] private AssetReferenceGameObject prefabReference;
 
-    public override async UniTask Load()
+    public override async UniTask LoadAsync()
     {
         var handle = prefabReference.LoadAssetAsync();
 

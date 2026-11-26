@@ -4,13 +4,13 @@ using UnityEngine;
 namespace Salo.Infrastructure
 {
     /// <summary>
-    /// This bootstrapped system loads bootstrapped resources. AppBootstrap runs
-    /// its Load method during the bootstrap. BootstrapScene's loaders register
+    /// This bootstrapped system loads bootstrapped resources. AppBootstrap runs its
+    /// LoadAsync method during the bootstrap. BootstrapScene's loaders register
     /// themselves in OnEnable, as the scene loads, for this class to use.
     /// </summary>
     public class BootstrapResourceManager : StaticInstanceOf<BootstrapResourceManager>
     {
-        public async UniTask Load()
+        public async UniTask LoadAsync()
         {
             var loaders = InfrastructureSOHolder.Instance.BootstrapRuntimeData.BootstrapResourceLoaders;
             int actualLoaderCount = 0;
@@ -21,11 +21,11 @@ namespace Salo.Infrastructure
 
                 // Start the loader in the next frame if earlier
                 // loaders have used up this frame's budget
-                await FrameLoadBudgeter.YieldIfSpent();
+                await FrameLoadBudgeter.YieldIfSpentAsync();
 
                 // Wait for each loader to complete before moving to the next one.
                 // This allows loaders to batch loading across multiple frames.
-                await loaders[i].Load();
+                await loaders[i].LoadAsync();
                 actualLoaderCount++;
             }
 
