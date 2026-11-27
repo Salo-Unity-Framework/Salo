@@ -6,10 +6,13 @@ namespace Salo.Infrastructure
     public static class SceneLoadEvents
     {
         /// <summary>
-        /// This is effectively OnMajorSceneLoadRequested with SceneLoadConfig's FirstScene. 
-        /// A separate event for FirstScene is needed because EditorBootstrapper needs to
-        /// hijack the event to load Editor open scenes instead of the actual FirstScene.
-        /// Handled by either FirstSceneLoader or EditorBootstrapper.
+        /// Request to load the first major scene. Invoked by AppBootstrap. Handled by
+        /// FirstSceneLoader, which loads SceneLoadConfig's FirstScene, or in Editor
+        /// Play, the scene that was open in the Editor (see EditorBootstrapper).
+        /// It's separate from MajorSceneLoadRequested, because the code that
+        /// requests it shouldn't need to know which scene comes first. Only
+        /// FirstSceneLoader decides, which keeps Editor-only logic out of
+        /// AppBootstrap and anything else that requests the first scene
         /// </summary>
         public static event Action OnFirstSceneLoadRequested;
         public static void FirstSceneLoadRequested()

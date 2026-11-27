@@ -42,8 +42,8 @@ namespace Salo.Infrastructure
         [Tooltip("The path to the selected object in the scene hierarchy")]
         public string SelectedObjectPath;
 
-        // Used as key in SessionState. Normally, FirstSceneLoader handles OnFirstSceneLoadRequested events.
-        // However, on OpenSceneType.Others, EditorBootstrapper hijacks the first event and takes over.
+        // The SessionState key that carries the OpenSceneType across the domain
+        // reload, from EditorBootstrapper's ExitingEditMode to EnteredPlayMode
         public const string OPEN_SCENE_TYPE_KEY = "OPEN_SCENE_TYPE";
 #endif
     }
