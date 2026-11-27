@@ -1,5 +1,6 @@
 using Cysharp.Threading.Tasks;
 using UnityEngine;
+using UnityEngine.ResourceManagement.AsyncOperations;
 
 namespace Salo.Infrastructure
 {
@@ -26,7 +27,15 @@ namespace Salo.Infrastructure
             // view state. Builds have no Hierarchy, so they skip the wait
             if (Application.isEditor) await UniTask.NextFrame();
 
-            bootstrapScene.LoadSceneAsync();
+            var handle = bootstrapScene.LoadSceneAsync();
+            await handle.Task.AsUniTask();
+
+            // A Single load unloads ZeroScene once it succeeds, so only
+            // a failed load still has this component around to log it
+            if (handle.Status != AsyncOperationStatus.Succeeded)
+            {
+                Debug.LogError($"Failed to load BootstrapScene. RuntimeKey: {bootstrapScene.RuntimeKey}");
+            }
         }
     }
 }
