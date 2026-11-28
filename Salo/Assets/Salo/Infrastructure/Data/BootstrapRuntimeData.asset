@@ -12,4 +12,3 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b29a7c93dde86b94da38101fba23e06c, type: 3}
   m_Name: BootstrapRuntimeData
   m_EditorClassIdentifier: 
-  BootstrapResourceLoaders: []

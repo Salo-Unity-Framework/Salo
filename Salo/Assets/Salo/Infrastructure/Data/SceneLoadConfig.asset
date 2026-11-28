@@ -24,6 +24,7 @@ MonoBehaviour:
     m_SubObjectType: 
     m_SubObjectGUID: 
     m_EditorAssetChanged: 0
+  frameLoadBudgetSeconds: 0.04
   titleScene:
     m_AssetGUID: 23e5827d0c43d834f8f192a1e9148088
     m_SubObjectName: 

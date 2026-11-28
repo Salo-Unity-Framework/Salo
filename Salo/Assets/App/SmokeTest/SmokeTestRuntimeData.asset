@@ -13,3 +13,6 @@ MonoBehaviour:
   m_Name: SmokeTestRuntimeData
   m_EditorClassIdentifier: Assembly-CSharp::SmokeTestRuntimeDataSO
   BootstrapLoadedObject: {fileID: 0}
+  SceneLoadedObject: {fileID: 0}
+  PersistedString: 
+  persistedDateTimeString: 
