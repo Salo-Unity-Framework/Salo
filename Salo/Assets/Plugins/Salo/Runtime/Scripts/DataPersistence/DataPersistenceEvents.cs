@@ -13,7 +13,7 @@ namespace Salo.Infrastructure
 
         /// <summary>
         /// Loading the persisted data of the named SO threw. Its saved data is left as it is.
-        /// Invoked by PersistedDataLoader during bootstrap, so subscribe from BootstrapScene.
+        /// Invoked by DataPersistenceManager at bootstrap: subscribe from BootstrapScene.
         /// Salo doesn't handle it: the game decides what to do, e.g. tell the player.
         /// </summary>
         public static event Action<string> OnDataLoadFailed;

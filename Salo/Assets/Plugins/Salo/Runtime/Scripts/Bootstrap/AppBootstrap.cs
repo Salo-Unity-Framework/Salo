@@ -35,14 +35,16 @@ namespace Salo.Infrastructure
             }
         }
 
-        // Override this to add your own bootstrap logic. DOn't forget to call base.bootstrapAsync();
+        // Override this to add your own bootstrap logic. For steps that go first, do them,
+        // then call base.bootstrapAsync(). For steps between the loading and the first
+        // scene request, don't call base: repeat its two lines, with yours between
         protected virtual async UniTask bootstrapAsync()
         {
             // Check entitlement etc
 
             // Play splash media
 
-            // Load bootstrapped resources
+            // Load saved data, then bootstrapped resources
             await BootstrapResourceManager.Instance.LoadAsync();
 
             SceneLoadEvents.FirstSceneLoadRequested();

@@ -4,14 +4,19 @@ using UnityEngine;
 namespace Salo.Infrastructure
 {
     /// <summary>
-    /// This bootstrapped system loads bootstrapped resources. AppBootstrap runs its
-    /// LoadAsync method during the bootstrap. BootstrapScene's loaders register
-    /// themselves in OnEnable, as the scene loads, for this class to use.
+    /// This bootstrapped system loads saved data, then bootstrapped resources.
+    /// AppBootstrap runs its LoadAsync method during the bootstrap. Loaders
+    /// in BootstrapScene register themselves in OnEnable, as it loads.
     /// </summary>
     public class BootstrapResourceManager : StaticInstanceOf<BootstrapResourceManager>
     {
         public async UniTask LoadAsync()
         {
+            // Saved data loads before any loader runs, so loaders can use it.
+            // It's here rather than in AppBootstrap, because an override of
+            // bootstrapAsync() that skips base still calls this method
+            await DataPersistenceManager.Instance.LoadAllAsync();
+
             var loaders = InfrastructureSOHolder.Instance.BootstrapRuntimeData.BootstrapResourceLoaders;
             int actualLoaderCount = 0;
 

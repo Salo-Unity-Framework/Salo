@@ -48,7 +48,7 @@ namespace Salo.Infrastructure
 
         /// <summary>
         /// LoadAsync is called on IPersistables assigned (manually) to DataPersistenceConfig's
-        /// PersistedRuntimeDatas by PersistedDataLoader as part of the bootstrap flow.
+        /// PersistedRuntimeDatas by DataPersistenceManager.LoadAllAsync during the bootstrap.
         /// </summary>
         public static async UniTask LoadAsync(this IPersistable persistable)
         {
