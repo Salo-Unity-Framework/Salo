@@ -160,7 +160,13 @@ namespace Salo.Infrastructure
             // Process load result
             if (handle.Status != AsyncOperationStatus.Succeeded)
             {
-                Debug.LogError($"Failed to load major scene. RuntimeKey: {sceneReference.RuntimeKey}");
+                var reason = handle.OperationException?.Message ?? "Addressables gave no exception";
+                Debug.LogError($"Failed to load major scene. RuntimeKey: {sceneReference.RuntimeKey}. {reason}");
+
+                // Release it even though it failed, or the operation and any
+                // bundles it loaded before failing stay in memory
+                if (handle.IsValid()) Addressables.Release(handle);
+
                 return false;
             }
 
