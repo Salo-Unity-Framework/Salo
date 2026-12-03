@@ -83,10 +83,12 @@ namespace Salo.Infrastructure
             => OnSceneReady?.Invoke();
 
         /// <summary>
-        /// A Major scene load process has failed. Invoked by SceneLoadManager
+        /// A Major scene load process has failed. Invoked by SceneLoadManager.
+        /// The parameter says why: Addressables' error, or the exception a
+        /// fader, loader or event handler threw, as Salo logged it.
         /// </summary>
-        public static event Action OnMajorSceneLoadFailed;
-        public static void MajorSceneLoadFailed()
-            => OnMajorSceneLoadFailed?.Invoke();
+        public static event Action<string> OnMajorSceneLoadFailed;
+        public static void MajorSceneLoadFailed(string failureReason)
+            => OnMajorSceneLoadFailed?.Invoke(failureReason);
     }
 }

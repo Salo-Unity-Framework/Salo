@@ -51,7 +51,9 @@ namespace Salo.Infrastructure
         private async UniTaskVoid loadMajorSceneAndResourcesAsync(SceneReference sceneReference)
         {
             isLoadingMajorScene = true;
-            var isSuccess = false;
+
+            // Set when a step fails, and passed to OnMajorSceneLoadFailed
+            string failureReason = null;
 
             try
             {
@@ -68,9 +70,9 @@ namespace Salo.Infrastructure
                 // Unload current major scene and its resources if any
                 await unloadCurrentSceneAndResourcesAsync();
 
-                isSuccess = await loadMajorSceneAsync(sceneReference);
+                failureReason = await loadMajorSceneAsync(sceneReference);
 
-                if (isSuccess)
+                if (null == failureReason)
                 {
                     SceneLoadEvents.MajorSceneLoaded();
                     await SceneResourceManager.Instance.LoadAsync();
@@ -81,13 +83,13 @@ namespace Salo.Infrastructure
                 // A fader, loader or event handler threw. Treat it as a failed
                 // load, so isLoadingMajorScene is cleared and loads can resume
                 Debug.LogException(exception);
-                isSuccess = false;
+                failureReason = $"{exception.GetType().Name}: {exception.Message}";
             }
 
             // Cleared before the events, so their handlers can request another load
             isLoadingMajorScene = false;
 
-            if (isSuccess)
+            if (null == failureReason)
             {
                 SceneLoadEvents.SceneReady();
 
@@ -97,7 +99,7 @@ namespace Salo.Infrastructure
             }
             else
             {
-                SceneLoadEvents.MajorSceneLoadFailed();
+                SceneLoadEvents.MajorSceneLoadFailed(failureReason);
             }
         }
 
@@ -150,7 +152,8 @@ namespace Salo.Infrastructure
             Addressables.Release(handle);
         }
 
-        private async UniTask<bool> loadMajorSceneAsync(SceneReference sceneReference)
+        // Returns null once the scene is loaded and active, or why it failed
+        private async UniTask<string> loadMajorSceneAsync(SceneReference sceneReference)
         {
             // Load the scene without activating to avoid calls to Start
             // before the scene is set as the active scene.
@@ -160,14 +163,15 @@ namespace Salo.Infrastructure
             // Process load result
             if (handle.Status != AsyncOperationStatus.Succeeded)
             {
-                var reason = handle.OperationException?.Message ?? "Addressables gave no exception";
-                Debug.LogError($"Failed to load major scene. RuntimeKey: {sceneReference.RuntimeKey}. {reason}");
+                var operationError = handle.OperationException?.Message ?? "Addressables gave no exception";
+                var failureReason = $"Failed to load major scene. RuntimeKey: {sceneReference.RuntimeKey}. {operationError}";
+                Debug.LogError(failureReason);
 
                 // Release it even though it failed, or the operation and any
                 // bundles it loaded before failing stay in memory
                 if (handle.IsValid()) Addressables.Release(handle);
 
-                return false;
+                return failureReason;
             }
 
             // Load successful
@@ -189,7 +193,7 @@ namespace Salo.Infrastructure
             // Note: Loaded major scene. Set it active
             SceneManager.SetActiveScene(loadedMajorSceneInstance.Scene);
 
-            return true;
+            return null;
         }
     }
 }
