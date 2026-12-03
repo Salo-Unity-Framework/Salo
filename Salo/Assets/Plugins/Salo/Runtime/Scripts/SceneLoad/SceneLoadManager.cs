@@ -65,7 +65,7 @@ namespace Salo.Infrastructure
                     await sceneLoadRuntimeData.CurrentSceneFader.FadeOutAsync();
                 }
 
-                SceneLoadEvents.SceneLoadStarted();
+                SceneLoadEvents.MajorSceneChanging();
 
                 // Unload current major scene and its resources if any
                 await unloadCurrentSceneAndResourcesAsync();

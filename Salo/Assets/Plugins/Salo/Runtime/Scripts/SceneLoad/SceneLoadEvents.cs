@@ -57,12 +57,13 @@ namespace Salo.Infrastructure
             => OnFadeOutStarted?.Invoke();
 
         /// <summary>
-        /// Invoked by SceneLoadManager when starting a scene
-        /// load. OnSceneReady will be invoked on completion
+        /// The major scene is changing. Raised after the fade-out, before
+        /// the current scene and its resources unload, and the next one
+        /// loads. Invoked by SceneLoadManager, on the first load too
         /// </summary>
-        public static event Action OnSceneLoadStarted;
-        public static void SceneLoadStarted()
-            => OnSceneLoadStarted?.Invoke();
+        public static event Action OnMajorSceneChanging;
+        public static void MajorSceneChanging()
+            => OnMajorSceneChanging?.Invoke();
 
         /// <summary>
         /// Notify that Unity has loaded a Major scene. This is invoked
