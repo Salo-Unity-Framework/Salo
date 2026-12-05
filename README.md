@@ -1,15 +1,18 @@
 # Salo
 
-Salo is a Unity codebase architecture framework that provides a bootstrapped scene system that works on the Editor too.
+_v0.3.0_
 
-Additionally, these are optional features included in the framework:
-- Cross-component cross-scene decoupled data system
-- Custom resource loading that preserves framerate
+Salo is a Unity codebase architecture framework. It provides a bootstrapped scene system that works in the Editor too.
+
+It also includes these optional features:
+- A decoupled data system, built on ScriptableObjects, that shares data across components and scenes
+- Resource loading that spreads its work over frames, so the framerate stays up while loading
 - An alternative to `DontDestroyOnLoad` singletons
-- Event bus to drive logic flow between systems in a decoupled manner
-- Easy data persistence
-- and more…
+- An event bus to drive logic flow between systems without coupling them
+- Data persistence that's flexible and easy to implement
+- Small Editor tools, and more...
 
+([GitHub repository](https://github.com/Salo-Unity-Framework/Salo))
 ([Link to Manual](https://www.notion.so/Salo-Manual-1d15eb3be3278058876cd7eb3bf055b4))
 
 ### Feature project
@@ -26,8 +29,6 @@ or
 
 `Salo Unity framework by Vanlal Hriata`
 
-Attribution is appreciated but not required.
-
 ---
 
-Feeling generous? [Support me!](https://ko-fi.com/vanlalhriata)
+[Support the author!](https://ko-fi.com/vanlalhriata)
