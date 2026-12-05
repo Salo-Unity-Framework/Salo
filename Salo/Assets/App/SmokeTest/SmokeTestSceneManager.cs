@@ -13,6 +13,12 @@ public class SmokeTestSceneManager : MonoBehaviour
     [SerializeField] private TMP_InputField persistedInputUI;
     [SerializeField] private TMP_Text persistedDateTimeTextUI;
 
+    // A valid GUID that no asset has, for -loadMissingScene
+    private const string MISSING_SCENE_GUID = "0123456789abcdef0123456789abcdef";
+
+    // Static, since the scene loads again after the failed load
+    private static bool hasRequestedMissingScene;
+
     private void OnEnable()
     {
         SceneLoadEvents.OnSceneReady += handleSceneReady;
@@ -59,6 +65,18 @@ public class SmokeTestSceneManager : MonoBehaviour
         {
             SmokeTestLogger.LogPassed($"Scene loaded object available in SmokeTestScene: {smokeTestRuntimeData.SceneLoadedObject.name}");
         }
+
+        if (SmokeTestSwitches.LoadMissingScene && !hasRequestedMissingScene)
+        {
+            requestMissingScene();
+        }
+    }
+
+    private void requestMissingScene()
+    {
+        hasRequestedMissingScene = true;
+        SmokeTestLogger.LogInfo("Requesting a scene that isn't in the catalog, for -loadMissingScene");
+        SceneLoadEvents.MajorSceneLoadRequested(new SceneReference(MISSING_SCENE_GUID));
     }
 
     public void HandleLoadNextSceneClicked()

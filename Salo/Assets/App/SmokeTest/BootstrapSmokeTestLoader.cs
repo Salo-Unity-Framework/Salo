@@ -1,5 +1,6 @@
 using Cysharp.Threading.Tasks;
 using Salo.Infrastructure;
+using System;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
 using UnityEngine.ResourceManagement.AsyncOperations;
@@ -11,6 +12,14 @@ public class BootstrapSmokeTestLoader : BootstrapResourceLoaderBase
 
     public override async UniTask LoadAsync()
     {
+        // Saved data loads before the bootstrap loaders, so this shows the last run's value
+        SmokeTestLogger.LogInfo($"Saved value seen by a bootstrap loader: \"{smokeTestRuntimeData.PersistedString}\"");
+
+        if (SmokeTestSwitches.ThrowInBootstrap)
+        {
+            throw new InvalidOperationException("Thrown on purpose by -throwInBootstrap");
+        }
+
         var handle = prefabReference.LoadAssetAsync();
 
         // Await the Task, not the handle. Awaiting the handle throws if the load fails
