@@ -4,26 +4,28 @@ using UnityEngine;
 namespace Salo.Infrastructure
 {
     /// <summary>
-    /// Singleton type implementation for static references to bootstrapped systems.
-    /// Since this is meant for bootstrapped systems, duplicate instances are not
-    /// expected (as is in Singletons), and should be corrected if encountered.
+    /// Static access to the single instance of a MonoBehaviour: a bootstrapped
+    /// system, or a component in a scene that other scripts need. It saves
+    /// assigning the component or calling a FindObject method. It lasts
+    /// as long as its scene. A duplicate instance throws in Awake.
     /// </summary>
     [DefaultExecutionOrder(-100)]
     public abstract class StaticInstanceOf<T> : MonoBehaviour
         where T : MonoBehaviour
     {
         private static T instance;
-        public static T Instance
-        {
-            get
-            {
-                if (null == instance)
-                {
-                    Debug.LogWarning($"{typeof(T).Name}'s instance is null. Either it is not bootstrapped, or it is accessed before or on its Awake.");
-                }
-                return instance;
-            }
-        }
+
+        /// <summary>
+        /// Null when there's no instance, such as when its scene isn't
+        /// loaded. Check HasInstance first wherever that can happen
+        /// </summary>
+        public static T Instance => instance;
+
+        /// <summary>
+        /// Whether the instance exists, so a script can check that a
+        /// system is available and report it clearly if it isn't
+        /// </summary>
+        public static bool HasInstance => null != instance;
 
         protected virtual void Awake()
         {

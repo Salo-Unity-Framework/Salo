@@ -15,8 +15,28 @@ MonoBehaviour:
   m_GroupName: Default Local Group
   m_GUID: 08978af320c825f47a6a369e21760553
   m_SerializeEntries:
+  - m_GUID: 00caa7cff6d664f4f9f428cc5b101968
+    m_Address: Assets/App/SmokeTest/SmokeTestScene2.unity
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 1f219379dfe20c4468ea8da3a35db9c9
     m_Address: Assets/Salo/Infrastructure/Scenes/BootstrapScene.unity
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 23e5827d0c43d834f8f192a1e9148088
+    m_Address: Assets/App/SmokeTest/SmokeTestScene.unity
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 3bc073fe93d298b49897f66715a3cfc3
+    m_Address: Assets/App/SmokeTest/SmokeTestRuntimeData.asset
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 59e72e2ff0ce795478460719a301d2da
+    m_Address: Assets/App/SmokeTest/SceneLoadedObject.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -27,6 +47,11 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 6dbb3e4f5d25ed540950dfad4280530f
     m_Address: Assets/Salo/Infrastructure/Data
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 88e70c52674d5964c9f6663129530694
+    m_Address: Assets/App/SmokeTest/BootstrapLoadedObject.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0

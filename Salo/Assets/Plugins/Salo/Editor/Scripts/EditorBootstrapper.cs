@@ -51,14 +51,15 @@ namespace Salo.Infrastructure.EditorExtensions
                 return;
             }
 
-            // Save changes to open scenes
+            // Save the open scenes. Play loads the open scene from disk
+            // through Addressables, which would miss unsaved changes
             EditorSceneManager.SaveOpenScenes();
 
             var sceneLoadConfig = SOLoaderEditor.GetUniqueAsset<SceneLoadConfigSO>();
             var sceneLoadRuntimeData = SOLoaderEditor.GetUniqueAsset<SceneLoadRuntimeDataSO>();
 
-            // Save all the open scenes. We need to know if ZeroScene or BootstrapScene was
-            // open to direct scene load flow. Also, to load the open scenes if needed.
+            // Record the open scene paths. We need to know if ZeroScene or BootstrapScene was
+            // open to direct scene load flow. Also, to load the open scene if needed.
             // Save to SO so the info persists through to processEnteringPlayMode.
             var openSceneCount = SceneManager.sceneCount;
             sceneLoadRuntimeData.OpenScenePaths = new string[openSceneCount];
@@ -67,16 +68,13 @@ namespace Salo.Infrastructure.EditorExtensions
                 sceneLoadRuntimeData.OpenScenePaths[i] = SceneManager.GetSceneAt(i).path;
             }
 
-            SceneHierarchyPerserver.SaveHierarchyState(); // saves to sceneLoadRuntimeData
+            SceneHierarchyPreserver.SaveHierarchyState(); // saves to sceneLoadRuntimeData
 
             // Save to SessionState so the info persists through to processEnteringPlayMode
             var openSceneType = getOpenSceneType(sceneLoadConfig, sceneLoadRuntimeData.OpenScenePaths);
             SessionState.SetString(SceneLoadRuntimeDataSO.OPEN_SCENE_TYPE_KEY, openSceneType.ToString());
 
-            // If the active scene is the zero scene, there is nothing to change.
-            // ZeroScene should run normally and will load BootstrapScene.
-            // Note that this is run on InitializeOnLoadMethod and will
-            // take effect on the next Editor Play only.
+            // If ZeroScene is open, there is nothing to change. ZeroScene runs normally and loads BootstrapScene
             switch (openSceneType)
             {
                 case OpenSceneType.ZeroScene:
@@ -99,6 +97,10 @@ namespace Salo.Infrastructure.EditorExtensions
         // event subscriptions should be done here instead of processExitingEditMode.
         private static void processEnteringPlayMode()
         {
+            // Clear any override first, even with bootstrapping off since a static variable
+            // keeps its value between Play sessions when domain reload is disabled.
+            FirstSceneLoader.EditorFirstSceneOverride = null;
+
             // Do nothing if bootstrapping is disabled
             if (!BootstrapOnPlayMenuItem.IsBootstrapOnPlayEnabled()) return;
 
@@ -109,37 +111,27 @@ namespace Salo.Infrastructure.EditorExtensions
             var openSceneTypeString = SessionState.GetString(SceneLoadRuntimeDataSO.OPEN_SCENE_TYPE_KEY, null);
             var openSceneType = Enum.Parse<OpenSceneType>(openSceneTypeString);
 
-            var sceneLoadRuntimeData = SOLoaderEditor.GetUniqueAsset<SceneLoadRuntimeDataSO>();
+            // With ZeroScene or BootstrapScene open, FirstSceneLoader loads FirstScene as
+            // in a build. Otherwise, its first request loads the open scene instead
             if (openSceneType == OpenSceneType.Others)
             {
-                SceneLoadEvents.OnFirstSceneLoadRequested += handleFirstSceneLoadRequested;
+                var sceneLoadRuntimeData = SOLoaderEditor.GetUniqueAsset<SceneLoadRuntimeDataSO>();
+                Assert.IsTrue(sceneLoadRuntimeData.OpenScenePaths?.Length > 0, "No open scenes detected");
+
+                // NOTE: Assuming only single scenes are open in the Editor. Otherwise
+                // we'd need to change the system to load multiple scenes at a time.
+                // Also processing Addressables scenes only.
+                FirstSceneLoader.EditorFirstSceneOverride = getSceneReferenceFromPath(sceneLoadRuntimeData.OpenScenePaths[0]);
             }
         }
 
         private static void handleMajorSceneLoaded()
         {
-            // Restore scene hierarachy expanded states and selection. This will run on loading completion
-            // of either FirstScene (FirstSceneLoader) or the Editor open scenes (EditorBootstrapper).
+            // Restore scene hierarchy expanded states and selection. This will run on loading completion
+            // of the first major scene: FirstScene, or the scene that was open in the Editor.
 
             SceneLoadEvents.OnMajorSceneLoaded -= handleMajorSceneLoaded;
-            SceneHierarchyPerserver.RestoreHierarchyState();
-        }
-
-        private static void handleFirstSceneLoadRequested()
-        {
-            // NOTE: This should run only if the open scenes did not contain ZeroScene or BootstrapScene
-
-            // Unsubscribe so game restarts will not cause wrong scenes to be loaded here (FirstSceneLoader will take over)
-            SceneLoadEvents.OnFirstSceneLoadRequested -= handleFirstSceneLoadRequested;
-
-            var sceneLoadRuntimeData = SOLoaderEditor.GetUniqueAsset<SceneLoadRuntimeDataSO>();
-            Assert.IsTrue(sceneLoadRuntimeData.OpenScenePaths?.Length > 0, "No open scenes detected");
-
-            // NOTE: Assuming only single scenes are open in the Editor. Otherwise
-            // we'd need to change the system to load multiple scenes at a time.
-            // Also processing Addressables scenes only.
-            var sceneReference = getSceneReferenceFromPath(sceneLoadRuntimeData.OpenScenePaths[0]);
-            SceneLoadEvents.MajorSceneLoadRequested(sceneReference);
+            SceneHierarchyPreserver.RestoreHierarchyState();
         }
 
         private static OpenSceneType getOpenSceneType(SceneLoadConfigSO sceneLoadConfig, string[] openScenePaths)

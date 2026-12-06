@@ -15,3 +15,4 @@ MonoBehaviour:
   DefaultRuntimeInt: 30
   PersistedRuntimeInt: 90
   persistedDateTimeString: 
+  PersistedRuntimeFloats: []

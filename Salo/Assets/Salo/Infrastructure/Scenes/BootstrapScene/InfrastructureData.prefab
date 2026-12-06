@@ -45,9 +45,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8e02cb39a6389f240af4d33899761bc5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  comment: This holds the Frameowrk's SO assets so they can be accessed from a static
-    context. This is a separate prefab since it will be cloned with the scene template
-    and edited to add SO assets after Framework installation.
+  comment: This holds the Framework's SO assets so they can be accessed from a static context. This is a separate prefab since it will be cloned with the scene template and edited to add SO assets after Framework installation.
 --- !u!114 &7865437384779484387
 MonoBehaviour:
   m_ObjectHideFlags: 0

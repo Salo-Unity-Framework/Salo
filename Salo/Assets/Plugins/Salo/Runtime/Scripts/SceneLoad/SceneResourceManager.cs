@@ -12,9 +12,9 @@ namespace Salo.Infrastructure
     public class SceneResourceManager : StaticInstanceOf<SceneResourceManager>
     {
         // Run the load method on registered loaders. Called by SceneLoadManager
-        public async UniTask Load()
+        public async UniTask LoadAsync()
         {
-            // Note: Loaders register themselves to the SceneLoadRuntimeData asset's ResourceLoaders on OnEnable
+            // Note: Loaders register themselves to the SceneLoadRuntimeData asset's SceneResourceLoaders in OnEnable
 
             var loaders = InfrastructureSOHolder.Instance.SceneLoadRuntimeData.SceneResourceLoaders;
             int actualLoaderCount = 0;
@@ -23,9 +23,13 @@ namespace Salo.Infrastructure
             {
                 if (null == loaders[i]) continue; // Avoid invalid tasks
 
+                // Start the loader in the next frame if earlier
+                // loaders have used up this frame's budget
+                await FrameLoadBudgeter.YieldIfSpentAsync();
+
                 // Wait for each loader to complete before moving to the next one.
                 // This allows loaders to batch loading across multiple frames.
-                await loaders[i].Load();
+                await loaders[i].LoadAsync();
                 actualLoaderCount++;
             }
 
@@ -33,7 +37,7 @@ namespace Salo.Infrastructure
         }
 
         // Run the unload method on registered loaders. Called by SceneLoadManager
-        public async UniTask Unload()
+        public async UniTask UnloadAsync()
         {
             var loaders = InfrastructureSOHolder.Instance.SceneLoadRuntimeData.SceneResourceLoaders;
             var tasks = new UniTask[loaders.Count];
@@ -41,12 +45,12 @@ namespace Salo.Infrastructure
             for (int i = 0; i < tasks.Length; i++)
             {
                 if (null == loaders[i]) continue;
-                tasks[i] = loaders[i].Unload();
+                tasks[i] = loaders[i].UnloadAsync();
             }
 
             await UniTask.WhenAll(tasks);
 
-            // NOTE: Loaders will unregister themselves on their OnDestroy when their scene unloads
+            // NOTE: Loaders unregister themselves in OnDisable when their scene unloads
 
             Debug.Log($"Scene resource unloading complete. Processed {tasks.Length}/{loaders.Count} loaders");
         }

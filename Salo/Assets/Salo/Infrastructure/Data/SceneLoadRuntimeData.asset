@@ -12,9 +12,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9b2768230adc64742b4bdbe0639afe0a, type: 3}
   m_Name: SceneLoadRuntimeData
   m_EditorClassIdentifier: 
-  SceneResourceLoaders: []
+  LoadedSceneReference:
+    m_AssetGUID: 
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  LoadedScene: {}
   CurrentSceneFader: {fileID: 0}
-  CurrentOpenSceneType: 0
   OpenScenePaths: []
   ExpandedObjectPaths: []
   SelectedObjectPath: 

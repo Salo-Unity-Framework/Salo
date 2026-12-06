@@ -36,14 +36,14 @@ namespace Salo.Infrastructure
         [Tooltip("The paths to scenes that were open in the Editor before Play")]
         public string[] OpenScenePaths;
 
-        [Tooltip("The paths to scene hierarchy objects that were expnaded on the Editor open scenes")]
+        [Tooltip("The paths to scenes and scene hierarchy objects that were expanded on the Editor open scenes")]
         public string[] ExpandedObjectPaths;
 
         [Tooltip("The path to the selected object in the scene hierarchy")]
         public string SelectedObjectPath;
 
-        // Used as key in SessionState. Normally, FirstSceneLoader handles OnFirstSceneLoadRequested events.
-        // However, on OpenSceneType.Others, EditorBootstrapper hijacks the event and takes over.
+        // The SessionState key that carries the OpenSceneType across the domain
+        // reload, from EditorBootstrapper's ExitingEditMode to EnteredPlayMode
         public const string OPEN_SCENE_TYPE_KEY = "OPEN_SCENE_TYPE";
 #endif
     }

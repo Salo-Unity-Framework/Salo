@@ -6,14 +6,26 @@ namespace Salo.Infrastructure
     public static class SceneLoadEvents
     {
         /// <summary>
-        /// This is effectively OnMajorSceneLoadRequested with SceneLoadConfig's FirstScene. 
-        /// A separate event for FirstScene is needed because EditorBootstrapper needs to
-        /// hijack the event to load Editor open scenes instead of the actual FirstScene.
-        /// Handled by either FirstSceneLoader or EditorBootstrapper.
+        /// Request to load the first major scene. Invoked by AppBootstrap. Handled by
+        /// FirstSceneLoader, which loads SceneLoadConfig's FirstScene, or in Editor
+        /// Play, the scene that was open in the Editor (see EditorBootstrapper).
+        /// It's separate from MajorSceneLoadRequested, because the code that
+        /// requests it shouldn't need to know which scene comes first. Only
+        /// FirstSceneLoader decides, which keeps Editor-only logic out of
+        /// AppBootstrap and anything else that requests the first scene
         /// </summary>
         public static event Action OnFirstSceneLoadRequested;
         public static void FirstSceneLoadRequested()
             => OnFirstSceneLoadRequested?.Invoke();
+
+        /// <summary>
+        /// AppBootstrap.bootstrapAsync() threw, so the first scene may never be requested.
+        /// Invoked by AppBootstrap. Salo doesn't handle it: the game decides what
+        /// to show, e.g. an error display in BootstrapScene.
+        /// </summary>
+        public static event Action OnBootstrapFailed;
+        public static void BootstrapFailed()
+            => OnBootstrapFailed?.Invoke();
 
         /// <summary>
         /// Request to load a Major scene. Handled by SceneLoadManager
@@ -44,13 +56,14 @@ namespace Salo.Infrastructure
         public static void FadeOutStarted()
             => OnFadeOutStarted?.Invoke();
 
-        // <summary>
-        /// Invoked by SceneLoadManager when starting a scene
-        /// load. OnSceneReady will be invoked on completion
+        /// <summary>
+        /// The major scene is changing. Raised after the fade-out, before
+        /// the current scene and its resources unload, and the next one
+        /// loads. Invoked by SceneLoadManager, on the first load too
         /// </summary>
-        public static event Action OnSceneLoadStarted;
-        public static void SceneLoadStarted()
-            => OnSceneLoadStarted?.Invoke();
+        public static event Action OnMajorSceneChanging;
+        public static void MajorSceneChanging()
+            => OnMajorSceneChanging?.Invoke();
 
         /// <summary>
         /// Notify that Unity has loaded a Major scene. This is invoked
@@ -71,10 +84,12 @@ namespace Salo.Infrastructure
             => OnSceneReady?.Invoke();
 
         /// <summary>
-        /// A Major scene load process has failed. Invoked by SceneLoadManager
+        /// A Major scene load process has failed. Invoked by SceneLoadManager.
+        /// The parameter says why: Addressables' error, or the exception a
+        /// fader, loader or event handler threw, as Salo logged it.
         /// </summary>
-        public static event Action OnMajorSceneLoadFailed;
-        public static void MajorSceneLoadFailed()
-            => OnMajorSceneLoadFailed?.Invoke();
+        public static event Action<string> OnMajorSceneLoadFailed;
+        public static void MajorSceneLoadFailed(string failureReason)
+            => OnMajorSceneLoadFailed?.Invoke(failureReason);
     }
 }
