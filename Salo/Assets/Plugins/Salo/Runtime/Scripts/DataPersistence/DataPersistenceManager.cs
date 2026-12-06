@@ -1,14 +1,15 @@
 using Cysharp.Threading.Tasks;
+using System;
 using UnityEngine;
 using UnityEngine.Assertions;
 
 namespace Salo.Infrastructure
 {
     /// <summary>
-    /// This bootstrapped system is a tool to handles data persistence for individual
-    /// IPersistable classes . It instantiates the correct persistor and uses it when
-    /// called to Save or Load by IPersistable classes. Note: Loading as part of the
-    /// app flow is done by the PersistedDataLoader loader asset during bootstrap.
+    /// This bootstrapped system handles data persistence for IPersistable classes.
+    /// It saves and loads them through the persistor on DataPersistenceConfig.
+    /// LoadAllAsync loads every listed one; BootstrapResourceManager runs
+    /// it during the bootstrap, before the bootstrap resource loaders.
     /// </summary>
     public class DataPersistenceManager : StaticInstanceOf<DataPersistenceManager>
     {
@@ -37,7 +38,7 @@ namespace Salo.Infrastructure
             }
         }
 
-        public async UniTask<string> Load(IPersistable persistable)
+        public async UniTask<string> LoadAsync(IPersistable persistable)
         {
             var persistor = getPersistor();
 
@@ -49,7 +50,7 @@ namespace Salo.Infrastructure
             }
 
             // Get the json string
-            var (isSuccess, json) = await persistor.TryReadString(key);
+            var (isSuccess, json) = await persistor.TryReadStringAsync(key);
             if (!isSuccess)
             {
                 Debug.LogError($"Error reading persisted data with key: {key}");
@@ -57,6 +58,39 @@ namespace Salo.Infrastructure
             }
 
             return json;
+        }
+
+        /// <summary>
+        /// Load every IPersistable listed on DataPersistenceConfig
+        /// </summary>
+        public async UniTask LoadAllAsync()
+        {
+            Debug.Log("Loading persisted data");
+
+            // Get the list of persisted runtime data and load the ones that are actually IPersistables
+            var runtimeDatas = InfrastructureSOHolder.Instance.DataPersistenceConfig.PersistedRuntimeDatas;
+            foreach (var runtimeData in runtimeDatas)
+            {
+                await tryLoadAsync(runtimeData);
+            }
+        }
+
+        // A failed load is reported instead of thrown. Otherwise one SO's bad saved data would
+        // stop the rest from loading, and fail the bootstrap on every launch from then on
+        private async UniTask tryLoadAsync(ScriptableObject so)
+        {
+            if (so is not IPersistable persistable) return;
+
+            try
+            {
+                await persistable.LoadAsync();
+            }
+            catch (Exception exception)
+            {
+                // The saved data is left as it is. The game decides what to do about it
+                Debug.LogException(exception, so);
+                DataPersistenceEvents.DataLoadFailed(so.name);
+            }
         }
 
         private void handleResetAllRequested()
@@ -68,18 +102,7 @@ namespace Salo.Infrastructure
                 if (runtimeData is IPersistable persistable)
                 {
                     persistable.ResetData();
-                    PersistenceHelper.CallConcreteSave(persistable);
-                }
-            }
-
-            // Get the list of persisted configs and process the ones that are actually IPersistables
-            var configs = InfrastructureSOHolder.Instance.DataPersistenceConfig.PersistedConfigs;
-            foreach (var config in configs)
-            {
-                if (config is IPersistable persistable)
-                {
-                    persistable.ResetData();
-                    PersistenceHelper.CallConcreteSave(persistable);
+                    persistable.Save();
                 }
             }
         }

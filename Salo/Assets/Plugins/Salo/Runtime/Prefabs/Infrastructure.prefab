@@ -10,7 +10,6 @@ GameObject:
   m_Component:
   - component: {fileID: 430907384696681798}
   - component: {fileID: 2550776271577923472}
-  - component: {fileID: 7699018865123679026}
   m_Layer: 0
   m_Name: DataPersistence
   m_TagString: Untagged
@@ -43,18 +42,6 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a7ab88948d3ad354d80c889be887caa7, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
---- !u!114 &7699018865123679026
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 433402987758702187}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 80dcbfcf196da5a4b9ed6045a41a5047, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
 --- !u!1 &6533121078490816863

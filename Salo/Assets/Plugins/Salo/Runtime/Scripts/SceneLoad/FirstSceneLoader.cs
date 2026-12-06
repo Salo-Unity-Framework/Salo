@@ -3,12 +3,23 @@ using UnityEngine;
 namespace Salo.Infrastructure
 {
     /// <summary>
-    /// This bootstrapped system normally handles request for FirstScene load.
-    /// An exception is when during Editor Play, EditorBootstrapper hijacks
-    /// the event to load the Editor open scene instead of FirstScene.
+    /// This bootstrapped system handles the request to load the first scene. It
+    /// loads FirstScene, except that in Editor Play its first request may load
+    /// the scene that was open in the Editor (see EditorFirstSceneOverride)
     /// </summary>
     public class FirstSceneLoader : MonoBehaviour
     {
+#if UNITY_EDITOR
+        /// <summary>
+        /// Editor only. EditorBootstrapper sets this on every Editor Play: to the
+        /// open scene if that isn't ZeroScene or BootstrapScene, else to null.
+        /// The next request loads it instead of FirstScene, then clears it.
+        /// Static, so it's set before BootstrapScene loads, and stays
+        /// cleared if a game restart reloads BootstrapScene
+        /// </summary>
+        public static SceneReference EditorFirstSceneOverride { get; set; }
+#endif
+
         private void OnEnable()
         {
             SceneLoadEvents.OnFirstSceneLoadRequested += handleFirstSceneLoadRequested;
@@ -21,26 +32,18 @@ namespace Salo.Infrastructure
 
         private void handleFirstSceneLoadRequested()
         {
+            var firstScene = InfrastructureSOHolder.Instance.SceneLoadConfig.FirstScene;
+
 #if UNITY_EDITOR
-            // If Bootstrap is disabled SessionState's OPEN_SCENE_TYPE is not assigned.
-            // In that case, proceed as normal with FirstScene load. Else on Editor,
-            // ignore this if EditorBootstrapper will take over (Others scene type).
-
-            var openSceneTypeString = UnityEditor.SessionState.GetString(SceneLoadRuntimeDataSO.OPEN_SCENE_TYPE_KEY, null);
-
-            if (string.IsNullOrEmpty(openSceneTypeString))
+            // Used once, so a later request, such as a game restart, loads FirstScene
+            if (null != EditorFirstSceneOverride)
             {
-                // SessionState's OPEN_SCENE_TYPE is not assigned. Bootstrap is disabled. Proceed as normal
-            }
-            else
-            {
-                // Else EditorBootatrapper will take over on OpenSceneType of 'Others'. Ignore this event
-                var openSceneType = System.Enum.Parse<OpenSceneType>(openSceneTypeString);
-                if (openSceneType == OpenSceneType.Others) return;
+                firstScene = EditorFirstSceneOverride;
+                EditorFirstSceneOverride = null;
             }
 #endif
 
-            SceneLoadEvents.MajorSceneLoadRequested(InfrastructureSOHolder.Instance.SceneLoadConfig.FirstScene);
+            SceneLoadEvents.MajorSceneLoadRequested(firstScene);
         }
     }
 }

@@ -15,27 +15,27 @@ public class TestPersistedRuntimeDataSO : RuntimeDataSOBase, IPersistable
     [Persisted] public int PersistedRuntimeInt;
 
     // Non-Serializable type data with Serializable backing field.
-    // Handle in "overridden" Save, Load, and ResetData.
+    // Handle in "overridden" Save, LoadAsync, and ResetData.
     public DateTime PersistedDateTime;
     [Persisted, InspectorReadOnly, SerializeField] private string persistedDateTimeString;
 
     // Persisted list of floats
     [Persisted] public List<float> PersistedRuntimeFloats;
 
-    // "Override" of the extension method to run custom code before saving.
+    // "Override" of IPersistable's default to run custom code before saving.
     // For example, convert non-Serializable fields to Serializable ones.
     public void Save()
     {
         // Convert and assign value of non-Serializable type to Serializable type so it gets saved.
         // ISO 8601 format. Any format works as long as you use the same one when converting back.
         persistedDateTimeString = PersistedDateTime.ToString("o"); 
-        PersistableExtensions.Save(this); // like base.Save() but for extension methods
+        PersistableExtensions.Save(this); // like base.Save() but for interface defaults
     }
 
-    public async UniTask Load()
+    public async UniTask LoadAsync()
     {
         // Load data and then convert and assign back the non-Serializable value
-        await PersistableExtensions.Load(this); // like base.Load() but for extension methods
+        await PersistableExtensions.LoadAsync(this); // like base.LoadAsync() but for interface defaults
 
         // Using DateTimeStyles.RoundtripKind since we did PersistedDateTime.ToString("o"); 
         if (!DateTime.TryParse(persistedDateTimeString, null, DateTimeStyles.RoundtripKind, out PersistedDateTime))
@@ -44,21 +44,12 @@ public class TestPersistedRuntimeDataSO : RuntimeDataSOBase, IPersistable
             PersistedDateTime = DateTime.MinValue;
         }
     }
-    
-    public override void ResetData()
-    {
-        // This resets the instance's public and private fields (unless they are [NonSerialized]).
-        // This includes fields that are not serialized by Unity, so this elminates the need to
-        // explicitly propagate the changes to non-Serialized fields (commented out below).
-        // This means this override can now be omitted.
-        ScriptableObjectHelper.ResetToTypeDefaults(this);
 
-        // DELETED: ScriptableObjectHelper.ResetToTypeDefaults now resets non-Serialized fields too
-        //// Propagate the reset data to non-Serialized fields
-        //if (!DateTime.TryParse(persistedDateTimeString, null, DateTimeStyles.RoundtripKind, out PersistedDateTime))
-        //{
-        //    // Parse failed. Assign default
-        //    PersistedDateTime = DateTime.MinValue;
-        //}
+    // "Override" of IPersistable's default. Reset the non-Serializable value too,
+    // or the next Save converts the old DateTime back into the string field.
+    public void ResetData()
+    {
+        PersistableExtensions.ResetData(this); // like base.ResetData() but for interface defaults
+        PersistedDateTime = default;
     }
 }

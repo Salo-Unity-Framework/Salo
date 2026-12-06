@@ -72,3 +72,7 @@ crashlytics-build.properties
 # Temporary auto-generated Android Assets
 /[Aa]ssets/[Ss]treamingAssets/aa.meta
 /[Aa]ssets/[Ss]treamingAssets/aa/*
+
+# Addressables copies this in for each player build,
+# and deletes it the next time the Editor loads
+/[Aa]ssets/[Aa]ddressable[Aa]ssets[Dd]ata/link.xml*
