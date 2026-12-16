@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: ContentUpdateGroupSchema
   m_EditorClassIdentifier: 
   m_Group: {fileID: 0}
+  m_SchemaIsEnabled: 1
   m_StaticContent: 0
 --- !u!114 &11400000
 MonoBehaviour:
@@ -29,6 +30,7 @@ MonoBehaviour:
   m_SchemaObjects:
   - {fileID: 4447607638286487354}
   - {fileID: -6947638900400811635}
+  m_SchemaDisplayOrder: []
   m_Description: Pack assets into asset bundles.
   m_Settings: {fileID: 11400000, guid: 9e64a023f285d9b4a8a8146b9c6157bd, type: 2}
 --- !u!114 &4447607638286487354
@@ -44,11 +46,14 @@ MonoBehaviour:
   m_Name: BundledAssetGroupSchema
   m_EditorClassIdentifier: 
   m_Group: {fileID: 0}
+  m_SchemaIsEnabled: 1
   m_InternalBundleIdMode: 1
   m_Compression: 1
   m_IncludeAddressInCatalog: 1
   m_IncludeGUIDInCatalog: 1
   m_IncludeLabelsInCatalog: 1
+  m_IncludeFolderKeysInCatalog: 1
+  m_IncludeAddressesForFolderChildren: 1
   m_InternalIdNamingMode: 0
   m_CacheClearBehavior: 0
   m_IncludeInBuild: 1
@@ -60,6 +65,7 @@ MonoBehaviour:
   m_UseAssetBundleCache: 1
   m_UseAssetBundleCrc: 1
   m_UseAssetBundleCrcForCachedBundles: 1
+  m_CacheProbeMode: 0
   m_UseUWRForLocalBundles: 0
   m_Timeout: 0
   m_ChunkedTransfer: 0
