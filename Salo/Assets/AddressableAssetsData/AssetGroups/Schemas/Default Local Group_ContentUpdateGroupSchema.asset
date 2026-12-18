@@ -13,4 +13,5 @@ MonoBehaviour:
   m_Name: Default Local Group_ContentUpdateGroupSchema
   m_EditorClassIdentifier: 
   m_Group: {fileID: 11400000, guid: 6d06030a3c1449b4891a3ed5e9ca550a, type: 2}
+  m_SchemaIsEnabled: 1
   m_StaticContent: 0

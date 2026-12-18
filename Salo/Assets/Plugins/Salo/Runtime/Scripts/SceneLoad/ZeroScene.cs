@@ -22,9 +22,9 @@ namespace Salo.Infrastructure
 
         private async UniTaskVoid loadBootstrapSceneAsync()
         {
-            // Unity 6.6's Hierarchy window logs 'manager != NULL' errors if
-            // BootstrapScene is still loading when the window restores its
-            // view state. Builds have no Hierarchy, so they skip the wait
+            // Since Unity 6.6, the Hierarchy window logs 'manager != NULL'
+            // errors if it restores its view state while BootstrapScene
+            // is still loading. Builds, with no Hierarchy, don't wait
             if (Application.isEditor) await UniTask.NextFrame();
 
             var handle = bootstrapScene.LoadSceneAsync();
