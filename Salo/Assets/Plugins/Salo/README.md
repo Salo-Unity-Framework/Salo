@@ -1,6 +1,6 @@
 # Salo
 
-_v0.3.0_
+_v0.4.0_
 
 Salo is a Unity codebase architecture framework. It provides a bootstrapped scene system that works in the Editor too.
 
