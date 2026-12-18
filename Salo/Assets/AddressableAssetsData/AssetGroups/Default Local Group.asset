@@ -20,49 +20,61 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
   - m_GUID: 1f219379dfe20c4468ea8da3a35db9c9
     m_Address: Assets/Salo/Infrastructure/Scenes/BootstrapScene.unity
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
   - m_GUID: 23e5827d0c43d834f8f192a1e9148088
     m_Address: Assets/App/SmokeTest/SmokeTestScene.unity
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
   - m_GUID: 3bc073fe93d298b49897f66715a3cfc3
     m_Address: Assets/App/SmokeTest/SmokeTestRuntimeData.asset
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
   - m_GUID: 59e72e2ff0ce795478460719a301d2da
     m_Address: Assets/App/SmokeTest/SceneLoadedObject.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
   - m_GUID: 61bd694c027e5c944874b8b975981071
     m_Address: Assets/App/Sandbox/TestScene.unity
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
   - m_GUID: 6dbb3e4f5d25ed540950dfad4280530f
     m_Address: Assets/Salo/Infrastructure/Data
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
   - m_GUID: 88e70c52674d5964c9f6663129530694
     m_Address: Assets/App/SmokeTest/BootstrapLoadedObject.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
   - m_GUID: 95a2dfe1826d49043aa4203c1b6d1ce0
     m_Address: Assets/App/Sandbox/TestScene2.unity
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
   m_ReadOnly: 0
   m_Settings: {fileID: 11400000, guid: 9e64a023f285d9b4a8a8146b9c6157bd, type: 2}
   m_SchemaSet:
     m_Schemas:
     - {fileID: 11400000, guid: f89dc10f490177041ad3b62c6d181ed6, type: 2}
     - {fileID: 11400000, guid: c8dce3fe258c46c44b7dcd91ff2c97af, type: 2}
+    m_SchemaDisplayOrder: []
+  m_IncludeInBuild: 1
+  m_IncludeInBuildMigrated: 1
